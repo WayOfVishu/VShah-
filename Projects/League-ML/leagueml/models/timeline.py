@@ -50,12 +50,23 @@ class TimelineModel(nn.Module):
     """GRU over per-minute frames, one logit out."""
 
     def __init__(self, n_frame_features: int, hidden_dim: int = 32) -> None:
-        super().__init__()
-        raise NotImplementedError("TimelineModel is not implemented yet -- see docs/TODO.md #DL-7")
+        # Pseudocode:
+        #   super().__init__()
+        #   self.gru = nn.GRU(input_size=n_frame_features, hidden_size=hidden_dim,
+        #                     num_layers=1, batch_first=True)
+        #   self.head = Linear(hidden_dim -> 1)
+        raise NotImplementedError("TimelineModel.__init__ -- see docs/TODO.md #DL-7")
 
     def forward(self, batch: dict[str, torch.Tensor]) -> torch.Tensor:
-        raise NotImplementedError("see docs/TODO.md #DL-7")
+        # Pseudocode:
+        #   frames = batch["frames"]              (B, T, F), already normalised (q2)
+        #   outputs, h_last = gru(frames)         outputs (B, T, hidden), h_last (1, B, hidden)
+        #   end-of-game version:  return head(h_last[-1]).squeeze(-1)          (B,)
+        #   every-minute version (q3): return head(outputs).squeeze(-1)        (B, T)
+        #       -- then train.py's loss has to handle (B, T) logits vs (B,) labels
+        raise NotImplementedError("TimelineModel.forward -- see docs/TODO.md #DL-7")
 
 
 def build(n_frame_features: int, hidden_dim: int = 32, **_) -> TimelineModel:
-    return TimelineModel(n_frame_features=n_frame_features, hidden_dim=hidden_dim)
+    # Pseudocode: return TimelineModel(n_frame_features, hidden_dim)
+    raise NotImplementedError("timeline.build")

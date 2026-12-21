@@ -44,4 +44,14 @@ def extract_participant_frames(match_timeline: dict, max_minute: int = FRAME_MIN
     The caller (#FEAT-3's materialise step) maps riot_participant_num to this
     project's participant_id string before inserting.
     """
-    raise NotImplementedError("extract_participant_frames() is not implemented yet -- see docs/TODO.md #FEAT-4")
+    # Pseudocode:
+    #   rows = []
+    #   for frame in match_timeline["info"]["frames"]   (check the real key names first!):
+    #       minute = frame["timestamp"] // 60000      (same rule as item_timing.py, q1)
+    #       if minute > max_minute: stop
+    #       for num_str, state in frame["participantFrames"].items():
+    #           rows.append({"riot_participant_num": int(num_str), "minute": minute,
+    #                        "total_gold": state[...], "xp": ..., "level": ...,
+    #                        "minions_killed": ..., "jungle_minions_killed": ...})
+    #   return rows   (short games just return fewer minutes -- no padding, q2)
+    raise NotImplementedError("extract_participant_frames -- see docs/TODO.md #FEAT-4")

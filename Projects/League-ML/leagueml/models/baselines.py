@@ -1,5 +1,7 @@
 """
-The floor: majority class and logistic regression. **Built for you.**
+The floor: majority class and logistic regression.
+
+SCAFFOLD: every body below is pseudocode for you to implement.
 
 In the draft these were #MOD-1, and yours to write. v3 moves them the other
 way from everything else: with the networks now the point of the project,
@@ -35,10 +37,12 @@ from sklearn.linear_model import LogisticRegression
 def majority_class_baseline(y_train: np.ndarray, n: int) -> np.ndarray:
     """A constant predicted win-probability -- the training win rate -- for n rows.
     Uses no features at all."""
-    return np.full(n, float(np.mean(y_train)))
+    # Pseudocode: an array of length n, every value = mean of y_train (as float)
+    raise NotImplementedError("majority_class_baseline")
 
 
 def train_logistic_regression(X_train: np.ndarray, y_train: np.ndarray, *, C: float = 1.0) -> LogisticRegression:
     """Fit sklearn's L2-regularised logistic regression. C is the inverse
     penalty strength -- smaller C, simpler model."""
-    return LogisticRegression(C=C, max_iter=2000).fit(X_train, y_train)
+    # Pseudocode: LogisticRegression(C=C, max_iter=2000), fit on X_train / y_train, return it
+    raise NotImplementedError("train_logistic_regression")

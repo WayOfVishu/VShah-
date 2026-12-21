@@ -53,7 +53,23 @@ timeline JSON on disk -> structured rows in SQLite.
 
 def run(max_matches: int | None = None) -> None:
     """Entry point called by `py run.py ingest`."""
-    raise NotImplementedError("fetch_matches.run() is not implemented yet -- see docs/TODO.md #ING-4")
+    # Pseudocode (the numbered shape in the module docstring):
+    #   client = RiotClient(); max_matches = max_matches or TARGET_MATCH_COUNT_MAX
+    #   seeds = puuids from get_league_entries() / get_entries_by_division()
+    #   candidates = de-duplicated match ids from get_match_ids_by_puuid(seed) per seed
+    #   todo = checkpoint.get_pending_match_ids(candidates)
+    #   for match_id in todo, until max_matches stored:
+    #       mark_pending(match_id)
+    #       try:
+    #           detail = client.get_match(id); timeline = client.get_match_timeline(id)
+    #           skip remakes / wrong patch (your call: skip or store-and-filter)
+    #           write both raw JSONs to data/raw/
+    #           insert the matches row (game_version, patch) and 10 participants rows
+    #               (with riot_participant_num) via storage/db.py
+    #           mark_done(match_id)
+    #       except: log it, mark_failed(match_id), keep going
+    #   print a short summary (stored / skipped / failed)
+    raise NotImplementedError("fetch_matches.run -- see docs/TODO.md #ING-4")
 
 
 if __name__ == "__main__":

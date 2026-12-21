@@ -1,8 +1,7 @@
 """
 Honest evaluation: splits that respect matches, metrics that respect
-probabilities. **Built for you**, same as Stocks' evaluate.py and for the same
-reason -- left alone, a model evaluation lies to you, and the harness that
-stops it is infrastructure rather than the lesson.
+probabilities. Same idea as Stocks' evaluate.py: left alone, a model
+evaluation lies to you.
 
 **Split by match, never by row.** Participant rows are not independent. A
 match contributes ten of them, the five teammates share one label, and the
@@ -44,6 +43,8 @@ classifier -- see #DL-6.
 leak. How far is "far" depends on the test size, so the tolerance is computed
 from it: three standard errors of AUC under the null hypothesis (the Mann-
 Whitney variance, (n0 + n1 + 1) / (12 n0 n1)).
+
+SCAFFOLD: constants and dataclass fields are kept; every body is pseudocode.
 """
 
 from __future__ import annotations
@@ -81,34 +82,28 @@ class Splits:
     kind: str
 
     def n_matches(self, match_ids) -> dict[str, int]:
-        ids = np.asarray(match_ids)
-        return {name: len(np.unique(ids[idx])) for name, idx in
-                (("train", self.train), ("val", self.val), ("test", self.test))}
+        # Pseudocode: {"train": distinct match ids among train rows, "val": ..., "test": ...}
+        raise NotImplementedError("Splits.n_matches")
 
 
 def _allocate(ordered_matches: np.ndarray, match_ids: np.ndarray, val_size: float,
               test_size: float, kind: str) -> Splits:
     """Cut an ordered list of matches into train | val | test and map back to rows."""
-    n = len(ordered_matches)
-    n_test = max(1, int(round(n * test_size)))
-    n_val = max(1, int(round(n * val_size)))
-    if n - n_test - n_val < 1:
-        raise ValueError(f"{n} matches cannot fill train/val/test at {val_size}/{test_size}")
-    test_m = ordered_matches[n - n_test:]
-    val_m = ordered_matches[n - n_test - n_val:n - n_test]
-    rows = np.arange(len(match_ids))
-    in_test = np.isin(match_ids, test_m)
-    in_val = np.isin(match_ids, val_m)
-    return Splits(rows[~in_test & ~in_val], rows[in_val], rows[in_test], kind)
+    # Pseudocode:
+    #   n = number of matches; n_test = max(1, round(n * test_size)); n_val likewise
+    #   train would be empty -> ValueError
+    #   test matches = the LAST n_test in order; val = the n_val before them
+    #   map back to rows with np.isin(match_ids, ...)
+    #   return Splits(train rows, val rows, test rows, kind)
+    raise NotImplementedError("_allocate")
 
 
 def match_grouped_split(match_ids, *, val_size: float = 0.15, test_size: float = 0.15,
                         seed: int = SEED) -> Splits:
     """Random split over *matches*: every row of a match lands on the same side."""
-    ids = np.asarray(match_ids)
-    matches = np.unique(ids)
-    np.random.default_rng(seed).shuffle(matches)
-    return _allocate(matches, ids, val_size, test_size, "match-grouped")
+    # Pseudocode: unique match ids, shuffled with default_rng(seed),
+    #   then _allocate(..., "match-grouped")
+    raise NotImplementedError("match_grouped_split")
 
 
 def chronological_split(match_ids, start_ts, *, val_size: float = 0.15,
@@ -118,9 +113,10 @@ def chronological_split(match_ids, start_ts, *, val_size: float = 0.15,
     Grouped by construction: the cut is between matches, and every row of a
     match carries that match's start time.
     """
-    ids = np.asarray(match_ids)
-    first_seen = pd.Series(np.asarray(start_ts)).groupby(ids).min().sort_values(kind="stable")
-    return _allocate(first_seen.index.to_numpy(), ids, val_size, test_size, "chronological")
+    # Pseudocode:
+    #   earliest start_ts per match id (pandas groupby(ids).min()), stable sort by time
+    #   _allocate(those match ids in time order, ..., "chronological")
+    raise NotImplementedError("chronological_split")
 
 
 def naive_row_split(n_rows: int, *, val_size: float = 0.15, test_size: float = 0.15,
@@ -132,33 +128,29 @@ def naive_row_split(n_rows: int, *, val_size: float = 0.15, test_size: float = 0
     Harmless on match-level rows (one row per match), which is also worth
     noticing.
     """
-    # Each row treated as its own "match" -- which is precisely the mistake.
-    rows = np.arange(n_rows)
-    shuffled = np.random.default_rng(seed).permutation(n_rows)
-    return _allocate(shuffled, rows, val_size, test_size, "naive-row")
+    # Pseudocode: treat each row as its own "match" (that IS the mistake):
+    #   rows = arange(n_rows); order = default_rng(seed).permutation(n_rows)
+    #   _allocate(order, rows, ..., "naive-row")
+    raise NotImplementedError("naive_row_split")
 
 
 def auc_null_se(y_true) -> float:
     """Standard error of ROC-AUC when predictions carry no information."""
-    y = np.asarray(y_true)
-    n1, n0 = int((y == 1).sum()), int((y == 0).sum())
-    if n1 == 0 or n0 == 0:
-        return float("nan")
-    return float(np.sqrt((n0 + n1 + 1) / (12.0 * n0 * n1)))
+    # Pseudocode: n1 = count of 1s, n0 = count of 0s; NaN if either is 0
+    #   return sqrt((n0 + n1 + 1) / (12 * n0 * n1))
+    raise NotImplementedError("auc_null_se")
 
 
 def classification_report(y_true, p_win) -> dict[str, float]:
     """ROC-AUC, log-loss, Brier and accuracy for one model's predicted probabilities."""
-    y = np.asarray(y_true, dtype=float)
-    p = np.clip(np.asarray(p_win, dtype=float), 1e-7, 1 - 1e-7)
-    both_classes = 0 < y.sum() < len(y)
-    return {
-        "roc_auc": float(roc_auc_score(y, p)) if both_classes else float("nan"),
-        "log_loss": float(log_loss(y, p, labels=[0, 1])),
-        "brier": float(np.mean((p - y) ** 2)),
-        "accuracy": float(np.mean((p >= 0.5) == (y == 1))),
-        "n": float(len(y)),
-    }
+    # Pseudocode:
+    #   y float; p clipped to [1e-7, 1 - 1e-7] (log_loss of exactly 0 or 1 is infinite)
+    #   roc_auc  = roc_auc_score, or NaN if y has only one class
+    #   log_loss = log_loss(y, p, labels=[0, 1])
+    #   brier    = mean((p - y)^2)
+    #   accuracy = mean((p >= 0.5) == (y == 1))
+    #   n        = float(len(y))
+    raise NotImplementedError("classification_report")
 
 
 @dataclass
@@ -173,18 +165,17 @@ class EvaluationResult:
     leak_detected: bool = False
 
     def to_frame(self) -> pd.DataFrame:
-        return pd.DataFrame(self.scores).T[["roc_auc", "log_loss", "brier", "accuracy", "n"]]
+        # Pseudocode: DataFrame(scores) transposed (one row per model),
+        #   columns roc_auc, log_loss, brier, accuracy, n
+        raise NotImplementedError("EvaluationResult.to_frame")
 
     def summary(self) -> str:
-        counts = ", ".join(f"{k} {v}" for k, v in self.n_matches.items())
-        lines = [f"{self.split} split -- matches: {counts}", ""]
-        frame = self.to_frame()
-        frame["n"] = frame["n"].astype(int)
-        lines.append(frame.round(4).to_string())
-        lines.append("")
-        lines += [f"  {note}" for note in self.notes]
-        lines += [f"  !! {w}" for w in self.warnings]
-        return "\n".join(lines)
+        # Pseudocode:
+        #   header f"{split} split -- matches: train N, val N, test N"
+        #   to_frame() with n as int, rounded to 4 places
+        #   each note indented, each warning prefixed "!!"
+        #   join with newlines
+        raise NotImplementedError("EvaluationResult.summary")
 
 
 def compare(predictions: dict[str, np.ndarray], y_test, *, split: str,
@@ -193,56 +184,19 @@ def compare(predictions: dict[str, np.ndarray], y_test, *, split: str,
     """Score every model on the same test labels and write down the comparisons
     that stop a table from being over-read -- printed with the numbers rather
     than left to memory, same as Stocks' EvaluationResult.summary()."""
-    y = np.asarray(y_test)
-    scores = {name: classification_report(y, p) for name, p in predictions.items()}
-    result = EvaluationResult(scores=scores, split=split, n_matches=n_matches or {})
-    se = auc_null_se(y)
+    # Pseudocode:
+    #   scores = {name: classification_report(y_test, p)}; result = EvaluationResult(...)
+    #   se = auc_null_se(y_test)
+    #   if canary: tolerance = 3 * se; for every model except MAJORITY:
+    #       |AUC - 0.5| > tolerance -> leak_detected = True + warning ("That is a leak, not a pattern")
+    #       else a note "canary clean for {name} ..."
+    #   if FLOOR scored and not canary: for every other non-majority model, a note with
+    #       AUC and log-loss differences vs the floor, and "a gap inside +/- se is noise
+    #       until #EVAL-3 repeats it"
+    #   if MAJORITY scored: any model with log_loss > 1.05 * majority's -> warning
+    #       ("confident and wrong. Overfit (#DL-3) or miscalibrated (#DL-6)")
+    #   if synthetic: note that numbers measure plumbing, not skill at League
+    #   return result
+    raise NotImplementedError("compare")
 
-    if canary:
-        tolerance = 3 * se
-        for name, s in scores.items():
-            if name == MAJORITY:
-                continue
-            gap = abs(s["roc_auc"] - 0.5)
-            if gap > tolerance:
-                result.leak_detected = True
-                result.warnings.append(
-                    f"{name} scored AUC {s['roc_auc']:.3f} on labels independent of every "
-                    f"feature (tolerance 0.5 +/- {tolerance:.3f}). That is a leak, not a "
-                    "pattern -- find it before touching real data."
-                )
-            else:
-                result.notes.append(f"canary clean for {name}: AUC {s['roc_auc']:.3f}, "
-                                    f"within 0.5 +/- {tolerance:.3f}.")
 
-    if FLOOR in scores and not canary:
-        floor = scores[FLOOR]
-        for name, s in scores.items():
-            if name in (MAJORITY, FLOOR):
-                continue
-            d_auc = s["roc_auc"] - floor["roc_auc"]
-            d_ll = s["log_loss"] - floor["log_loss"]
-            result.notes.append(
-                f"{name} vs {FLOOR}: AUC {d_auc:+.3f}, log-loss {d_ll:+.4f}. One split, "
-                f"one seed -- a gap inside +/- {se:.3f} is noise until #EVAL-3 repeats it."
-            )
-
-    # Ranking can survive overconfidence; log-loss cannot. A model scoring
-    # clearly worse than the constant base-rate guess is sure of things that
-    # are not so -- on the canary, that is memorised noise. "Clearly" is 5%:
-    # any fitted model is a hair worse than the constant on pure noise, and
-    # that is not worth an alarm.
-    if MAJORITY in scores:
-        base = scores[MAJORITY]["log_loss"]
-        for name, s in scores.items():
-            if name != MAJORITY and s["log_loss"] > 1.05 * base:
-                result.warnings.append(
-                    f"{name} log-loss {s['log_loss']:.3f} is clearly worse than the constant "
-                    f"base-rate guess ({base:.3f}) -- confident and wrong. Overfit (#DL-3) "
-                    "or miscalibrated (#DL-6)."
-                )
-
-    if synthetic:
-        result.notes.append("synthetic data -- these numbers measure plumbing and model "
-                            "capacity, not skill at League.")
-    return result

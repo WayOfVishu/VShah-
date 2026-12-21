@@ -22,19 +22,39 @@ Check items off as you go (`- [x]`).
 
 ## Status
 
+**Reset to a learning scaffold (2026-12).** Pseudocode everywhere except the
+plumbing. At reset: 3 tests pass (API), 12 fail on `NotImplementedError`
+(evaluate, synthetic, MLP), and 11 are the existing "write me" skips.
+
 | area | state |
 |---|---|
-| config, Data Dragon client, SQLite helpers, schema | **done** — plumbing, from the draft (schema extended for v3) |
-| synthetic matches with a planted answer | **done** — every model runs before real data exists |
-| training loop + reference MLP | **done** — the worked example; read it, then break it (`#DL-1`) |
-| match-grouped splits, metrics, the canary | **done** — `py run.py demo` |
-| logistic-regression floor | **done** — evaluation infrastructure now, not the lesson |
-| CLI + FastAPI skeleton | **done** — `/api/recommend` answers 501 until `#REC-2` |
+| config, Data Dragon client, SQLite helpers, schema | **working** — plumbing |
+| CLI + FastAPI skeleton | **working** — `/api/recommend` answers 501 until `#REC-2` |
+| splits, metrics, the canary (`evaluate.py`) | **pseudocode** — spec: `tests/test_evaluate.py` |
+| synthetic matches with a planted answer (`synthetic.py`) | **pseudocode** — spec: `tests/test_synthetic.py` |
+| tensor plumbing, training loop, MLP, logistic floor | **pseudocode** — spec: `tests/test_models.py` (MLP tests) |
 | experiment log | **open** — nothing persists results today, `#EVAL-1` |
-| ingestion | **open** — `#ING-1..4` |
-| features | **open** — `#FEAT-1..4` |
-| **the networks** | **open** — `#DL-1..8` |
+| ingestion | **open** — pseudocode under the design questions, `#ING-1..4` |
+| features | **open** — pseudocode under the design questions, `#FEAT-1..4` |
+| **the networks** | **open** — pseudocode under the design questions, `#DL-1..8` |
 | recommender, endpoint, frontend | **open** — `#REC-1..3` |
+
+### Scaffold — do these first
+
+These used to be "built for you". Each one is short, and the tests already
+exist.
+
+1. `evaluate.py`: `auc_null_se`, `classification_report`, `_allocate` and
+   the three splits, then `EvaluationResult` and `compare`.
+   Passes `tests/test_evaluate.py`.
+2. `synthetic.py`: `_plant`, `_draft_edge`, `generate_matches`,
+   `to_participant_rows`, `side_encoding`. Passes `tests/test_synthetic.py`.
+3. `datasets.py`, then `models/baselines.py` and `models/mlp.py`, then
+   `train.py`. Passes the MLP tests in `tests/test_models.py`, and
+   `py run.py demo` now prints its two tables.
+
+Then carry on with Phase 0 below. In `train.py`, `#DL-1` changes from "read the
+loop" to "write the loop, then break it".
 
 ---
 

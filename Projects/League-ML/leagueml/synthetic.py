@@ -1,7 +1,7 @@
 """
 Offline synthetic matches with a planted, known answer.
 
-**Built for you.** Same role as Stocks' synthetic providers: every modelling
+Same role as Stocks' synthetic providers: every modelling
 module runs on a fresh clone with no Riot key, no network and no ingested
 data. That matters more here than it did in Stocks, because real data arrives
 only after #ING-1..4 and #FEAT-1..4 are done -- months in, at 3-4 hours a
@@ -35,6 +35,8 @@ reproduced where you can see it.
 Synthetic scores measure plumbing and model capacity, never skill at League.
 What transfers to real matches is whether your code can find a pattern that is
 known to be there -- and whether it refuses to find one that is not.
+
+SCAFFOLD: constants and dataclasses are kept; every body below is pseudocode.
 """
 
 from __future__ import annotations
@@ -100,27 +102,24 @@ class SyntheticTruth:
 
 
 def _plant(spec: SyntheticSpec, rng: np.random.Generator) -> SyntheticTruth:
-    champions = np.arange(1, spec.n_champions + 1)
-    strength = np.concatenate([[0.0], rng.normal(0.0, 1.0, spec.n_champions) * spec.strength])
-
-    pairs: set[tuple[int, int]] = set()
-    while len(pairs) < spec.n_synergy_pairs:
-        a, b = sorted(rng.choice(champions, size=2, replace=False).tolist())
-        pairs.add((a, b))
-
-    item_ids = np.arange(ITEM_ID_OFFSET + 1, ITEM_ID_OFFSET + spec.n_items + 1)
-    fit = np.zeros((spec.n_champions + 1, 2), dtype=np.int64)
-    for c in champions:
-        fit[c] = rng.choice(item_ids, size=2, replace=False)
-
-    return SyntheticTruth(strength, tuple(sorted(pairs)), fit)
+    # Pseudocode:
+    #   champions = 1..n_champions
+    #   strength = [0.0] + normal(0, 1, n_champions) * spec.strength   (index 0 unused)
+    #   synergy pairs: draw sorted (a, b) pairs of distinct champions into a set
+    #       until it holds n_synergy_pairs
+    #   item_ids = ITEM_ID_OFFSET+1 .. ITEM_ID_OFFSET+n_items  (sparse-looking, like Riot's)
+    #   fit = (n_champions + 1, 2) int64 zeros; each champion gets 2 distinct random item_ids
+    #   return SyntheticTruth(strength, tuple(sorted(pairs)), fit)
+    raise NotImplementedError("_plant")
 
 
 def _draft_edge(team: np.ndarray, truth: SyntheticTruth, spec: SyntheticSpec) -> float:
     """Additive strength plus the synergy bonus for every planted pair on the team."""
-    members = set(team.tolist())
-    pairs_present = sum(1 for a, b in truth.synergy_pairs if a in members and b in members)
-    return float(truth.strength[team].sum() + spec.synergy * pairs_present)
+    # Pseudocode:
+    #   members = set of the team's champion ids
+    #   pairs_present = how many synergy pairs have BOTH champions in members
+    #   return sum of truth.strength over the team + spec.synergy * pairs_present
+    raise NotImplementedError("_draft_edge")
 
 
 def generate_matches(
@@ -131,65 +130,36 @@ def generate_matches(
 
     Returns the matches and the planted truth. Deterministic for a given spec.
     """
-    spec = spec or SyntheticSpec()
-    if spec.n_champions < 10:
-        raise ValueError("need at least 10 champions to field two teams of five")
-    if spec.n_items < 2:
-        raise ValueError("need at least 2 items so every champion can have two that suit it")
-
-    rng = np.random.default_rng(spec.seed)
-    truth = _plant(spec, rng)
-    champions = np.arange(1, spec.n_champions + 1)
-    item_ids = np.arange(ITEM_ID_OFFSET + 1, ITEM_ID_OFFSET + spec.n_items + 1)
-    snapshot = min(SNAPSHOT_MINUTE, spec.n_minutes) - 1  # index into the gold curve
-
-    records = []
-    for m in range(n_matches):
-        picks = rng.choice(champions, size=10, replace=False)
-        blue, red = picks[:5], picks[5:]
-        edge = _draft_edge(blue, truth, spec) - _draft_edge(red, truth, spec)
-
-        # Blue minus red team gold, minute by minute: a random walk that
-        # drifts toward whichever side the draft favours. Real games snowball
-        # the same way, which is why gold at minute 10 predicts so well.
-        drift = spec.signal * 300.0 * np.tanh(edge)
-        gold_diff = np.cumsum(rng.normal(drift, 500.0, spec.n_minutes))
-
-        # Items owned at the snapshot. The count follows the gold lead -- the
-        # planted confounder (module docstring). Half of each pick is one of
-        # the champion's two suited items, half anything at all.
-        lead = gold_diff[snapshot]
-        items = np.zeros((10, ITEM_SLOTS), dtype=np.int64)
-        fit_owned = [0, 0]
-        for p, champ in enumerate(picks):
-            side_lead = lead if p < 5 else -lead
-            n_owned = int(np.clip(rng.poisson(max(0.5, 2.0 + side_lead / 1500.0)), 1, ITEM_SLOTS))
-            owned: set[int] = set()
-            while len(owned) < n_owned:
-                pool = truth.fit_items[champ] if rng.random() < 0.5 else item_ids
-                owned.add(int(rng.choice(pool)))
-            items[p, :n_owned] = sorted(owned)
-            fit_owned[p // 5] += len(owned & set(truth.fit_items[champ].tolist()))
-
-        logit = spec.signal * (edge + spec.item_fit * (fit_owned[0] - fit_owned[1]))
-        blue_win = int(rng.random() < 1.0 / (1.0 + np.exp(-logit)))
-
-        records.append({
-            "meta_match_id": f"SYN_{m:06d}",
-            "meta_game_start_ts": _START_TS + m * 90_000,
-            "blue_champions": blue.astype(np.int64),
-            "red_champions": red.astype(np.int64),
-            "blue_items": items[:5],
-            "red_items": items[5:],
-            "gold_diff": gold_diff.astype(np.float32),
-            "blue_win": blue_win,
-        })
-
-    return pd.DataFrame.from_records(records), truth
+    # Pseudocode:
+    #   spec = spec or SyntheticSpec()
+    #   ValueError if n_champions < 10 or n_items < 2
+    #   rng = default_rng(spec.seed); truth = _plant(spec, rng)
+    #   snapshot = min(SNAPSHOT_MINUTE, n_minutes) - 1     (index into the gold curve)
+    #   for m in range(n_matches):
+    #       picks = 10 distinct champions; blue = first 5, red = last 5 (ordered by ROLES)
+    #       edge = _draft_edge(blue) - _draft_edge(red)
+    #       gold_diff = cumsum(normal(mean = signal * 300 * tanh(edge), sd = 500, n_minutes))
+    #           (blue minus red gold, a random walk drifting toward the favoured draft)
+    #       lead = gold_diff[snapshot]
+    #       items (10, ITEM_SLOTS) zeros; fit_owned = [0, 0]
+    #       for each pick p (blue if p < 5): side_lead = lead or -lead
+    #           n_owned = clip(poisson(max(0.5, 2 + side_lead / 1500)), 1, ITEM_SLOTS)
+    #               (THE PLANTED CONFOUNDER: richer side owns more items)
+    #           draw distinct items: 50% from the champion's fit_items, 50% from all items
+    #           write them sorted into items[p, :n_owned]
+    #           fit_owned[team] += how many owned items are that champion's fit items
+    #       logit = signal * (edge + item_fit * (fit_owned[0] - fit_owned[1]))
+    #       blue_win = 1 if rng.random() < sigmoid(logit) else 0
+    #       record: meta_match_id f"SYN_{m:06d}", meta_game_start_ts _START_TS + m * 90_000,
+    #               blue_champions, red_champions, blue_items items[:5], red_items items[5:],
+    #               gold_diff (float32), blue_win
+    #   return DataFrame.from_records(records), truth
+    raise NotImplementedError("generate_matches")
 
 
 def _champion_name(champion_id: int) -> str:
-    return f"C{int(champion_id):02d}"
+    # Pseudocode: f"C{id:02d}"  ->  7 becomes "C07"
+    raise NotImplementedError("_champion_name")
 
 
 def to_participant_rows(matches: pd.DataFrame) -> pd.DataFrame:
@@ -200,29 +170,21 @@ def to_participant_rows(matches: pd.DataFrame) -> pd.DataFrame:
     Champions become names ("C07") because real champions are names; items
     stay integer ids because real items are.
     """
-    rows = []
-    for m in matches.itertuples(index=False):
-        snapshot = min(SNAPSHOT_MINUTE, len(m.gold_diff)) - 1
-        sides = {
-            100: (m.blue_champions, m.blue_items, m.red_champions, m.blue_win, 1.0),
-            200: (m.red_champions, m.red_items, m.blue_champions, 1 - m.blue_win, -1.0),
-        }
-        for team_id, (own, own_items, other, won, sign) in sides.items():
-            for slot, role in enumerate(ROLES):
-                rows.append({
-                    "meta_match_id": m.meta_match_id,
-                    "meta_participant_id": f"{m.meta_match_id}_{team_id}_{role}",
-                    "meta_game_start_ts": m.meta_game_start_ts,
-                    "champion": _champion_name(own[slot]),
-                    "role": role,
-                    "enemy_laner": _champion_name(other[slot]),
-                    "allies": [_champion_name(c) for i, c in enumerate(own) if i != slot],
-                    "enemies": [_champion_name(c) for c in other],
-                    "items": [int(i) for i in own_items[slot] if i],
-                    "gold_diff_at_snapshot": sign * float(m.gold_diff[snapshot]),
-                    "win": int(won),
-                })
-    return pd.DataFrame.from_records(rows, columns=list(PARTICIPANT_COLUMNS))
+    # Pseudocode:
+    #   for each match:
+    #       snapshot = min(SNAPSHOT_MINUTE, len(gold_diff)) - 1
+    #       two sides: team 100 = blue (won = blue_win, sign +1),
+    #                  team 200 = red  (won = 1 - blue_win, sign -1)
+    #       for slot, role in enumerate(ROLES):
+    #           row = meta_match_id, meta_participant_id f"{match}_{team}_{role}",
+    #                 meta_game_start_ts, champion (name), role,
+    #                 enemy_laner = other team's champion in the same slot,
+    #                 allies = own team's names except this slot (4),
+    #                 enemies = other team's names (5),
+    #                 items = non-zero ids in this slot's item row (ints),
+    #                 gold_diff_at_snapshot = sign * gold_diff[snapshot], win
+    #   return DataFrame(rows, columns=list(PARTICIPANT_COLUMNS))
+    raise NotImplementedError("to_participant_rows")
 
 
 def side_encoding(matches: pd.DataFrame, n_champions: int) -> np.ndarray:
@@ -237,8 +199,11 @@ def side_encoding(matches: pd.DataFrame, n_champions: int) -> np.ndarray:
     synthetic champion ids are already 1..n. It exists so `py run.py demo`
     has something to run. It is not the encoder.
     """
-    X = np.zeros((len(matches), n_champions + 1), dtype=np.float32)
-    rows = np.arange(len(matches))[:, None]
-    X[rows, np.stack(matches["blue_champions"].to_list())] = 1.0
-    X[rows, np.stack(matches["red_champions"].to_list())] = -1.0
-    return X[:, 1:]  # column 0 would be the unused id 0
+    # Pseudocode:
+    #   X = zeros (n_matches, n_champions + 1) float32
+    #   per row: +1.0 at each blue champion id, -1.0 at each red champion id
+    #       (fancy indexing with np.stack of the champion columns does it in two lines)
+    #   return X without column 0 (the unused id)
+    raise NotImplementedError("side_encoding")
+
+

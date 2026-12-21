@@ -52,12 +52,29 @@ class EmbeddingModel(nn.Module):
     """Champion, role and item embeddings, pooled and passed through a small MLP."""
 
     def __init__(self, n_champions: int, n_roles: int, n_items: int, dim: int = 16) -> None:
-        super().__init__()
-        raise NotImplementedError("EmbeddingModel is not implemented yet -- see docs/TODO.md #DL-2")
+        # Pseudocode (one reasonable first version -- the design questions above are yours):
+        #   super().__init__()
+        #   self.champ = nn.Embedding(n_champions, dim, padding_idx=PAD_ID)   shared table (q3)
+        #   self.role  = nn.Embedding(n_roles, dim)
+        #   self.items = nn.EmbeddingBag(n_items, dim, mode="mean", padding_idx=PAD_ID)   (q2)
+        #   input width = champion + role + enemy_laner + pooled allies + pooled enemies
+        #                 + pooled items = 6 * dim, plus 1 for gold_diff
+        #   self.head = small MLP: Linear(6*dim + 1 -> 32), ReLU, Linear(32 -> 1)
+        raise NotImplementedError("EmbeddingModel.__init__ -- see docs/TODO.md #DL-2")
 
     def forward(self, batch: dict[str, torch.Tensor]) -> torch.Tensor:
-        raise NotImplementedError("see docs/TODO.md #DL-2")
+        # Pseudocode:
+        #   c = champ(batch["champion"])          (B, dim)
+        #   r = role(batch["role"])               (B, dim)
+        #   e = champ(batch["enemy_laner"])       (B, dim)
+        #   a = champ(batch["allies"]).mean(dim=1)     (B, 4, dim) -> (B, dim)   order-free (q4)
+        #   o = champ(batch["enemies"]).mean(dim=1)    (B, 5, dim) -> (B, dim)
+        #   i = items(batch["items"])             (B, dim)  EmbeddingBag skips PAD_ID
+        #   x = concat [c, r, e, a, o, i, gold_diff.unsqueeze(-1)] on the last dim
+        #   return head(x).squeeze(-1)            raw logits, (B,)
+        raise NotImplementedError("EmbeddingModel.forward -- see docs/TODO.md #DL-2")
 
 
 def build(n_champions: int, n_roles: int, n_items: int, dim: int = 16, **_) -> EmbeddingModel:
-    return EmbeddingModel(n_champions=n_champions, n_roles=n_roles, n_items=n_items, dim=dim)
+    # Pseudocode: return EmbeddingModel(n_champions, n_roles, n_items, dim)
+    raise NotImplementedError("embedding.build")

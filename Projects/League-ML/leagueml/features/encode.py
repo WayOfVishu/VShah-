@@ -75,14 +75,37 @@ UNK_ID = 1
 
 def build_vocabularies(train_rows: pd.DataFrame) -> dict[str, dict]:
     """Token -> id mappings for champion, role and item, fitted on train rows."""
-    raise NotImplementedError("build_vocabularies() is not implemented yet -- see docs/TODO.md #FEAT-2")
+    # Pseudocode:
+    #   for each of champion, role, item:
+    #       vocab = {"<pad>": PAD_ID, "<unk>": UNK_ID}
+    #       champion tokens come from champion, enemy_laner, allies and enemies columns
+    #       item tokens come from the items lists (keys as str? int? -- keep it plain, q4)
+    #       add each distinct token seen in TRAIN rows (optional min-count cutoff, q2),
+    #       ids counting up from 2, in sorted order so the result is deterministic
+    #   return {"champion": ..., "role": ..., "item": ...}
+    raise NotImplementedError("build_vocabularies -- see docs/TODO.md #FEAT-2")
 
 
 def encode_ids(table: pd.DataFrame, vocabs: dict[str, dict]) -> dict[str, np.ndarray]:
     """Integer id arrays for the embedding models, plus gold_diff and y."""
-    raise NotImplementedError("encode_ids() is not implemented yet -- see docs/TODO.md #FEAT-2")
+    # Pseudocode:
+    #   lookup(vocab, token) = vocab.get(token, UNK_ID)    (never crash on new tokens)
+    #   champion, role, enemy_laner -> (N,) int64
+    #   allies (N, 4), enemies (N, 5) -> int64
+    #   items -> (N, 6): look up each id, right-pad with PAD_ID
+    #   gold_diff -> (N,) float32 (scaled with TRAIN statistics -- q5, your call where)
+    #   y = win -> (N,) float32
+    #   return the dict with exactly those keys
+    raise NotImplementedError("encode_ids -- see docs/TODO.md #FEAT-2")
 
 
 def encode_multi_hot(table: pd.DataFrame, vocabs: dict[str, dict]) -> np.ndarray:
     """One dense float matrix for logistic regression and the reference MLP."""
-    raise NotImplementedError("encode_multi_hot() is not implemented yet -- see docs/TODO.md #FEAT-2")
+    # Pseudocode:
+    #   blocks, each one column per vocabulary id:
+    #       focal champion one-hot, role one-hot, enemy_laner one-hot
+    #       allies / enemies: two blocks, or one block with +1 / -1 (q3, your call)
+    #       items multi-hot (1 for each owned item)
+    #   plus one column of scaled gold_diff
+    #   np.hstack the blocks -> (N, D) float32
+    raise NotImplementedError("encode_multi_hot -- see docs/TODO.md #FEAT-2")

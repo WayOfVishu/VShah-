@@ -58,13 +58,24 @@ class RiotRateLimiter:
     """
 
     def __init__(self) -> None:
-        # TODO: what data structure do you want here? (see design question 1)
-        raise NotImplementedError("RiotRateLimiter is not implemented yet -- see docs/TODO.md #ING-1")
+        # Pseudocode (sliding window):
+        #   one deque of request timestamps (time.monotonic()) per window:
+        #       (RATE_LIMIT_SHORT, 1 s) and (RATE_LIMIT_LONG, 120 s) from config.py
+        #   (one deque holding the last 120 s serves both windows, if you prefer)
+        raise NotImplementedError("RiotRateLimiter.__init__ -- see docs/TODO.md #ING-1")
 
     def wait_if_needed(self) -> None:
         """Block (via time.sleep) until a new request is safe to send."""
-        raise NotImplementedError("see docs/TODO.md #ING-1")
+        # Pseudocode:
+        #   loop:
+        #       now = time.monotonic()
+        #       for each window: drop timestamps older than now - window_seconds
+        #       if every window has room (len < limit): return
+        #       sleep until the oldest timestamp in the FULL window ages out:
+        #           oldest + window_seconds - now   (take the max over full windows)
+        raise NotImplementedError("RiotRateLimiter.wait_if_needed -- see docs/TODO.md #ING-1")
 
     def record_request(self) -> None:
         """Record that a request was just made, for future rate calculations."""
-        raise NotImplementedError("see docs/TODO.md #ING-1")
+        # Pseudocode: append time.monotonic() to each window's deque
+        raise NotImplementedError("RiotRateLimiter.record_request -- see docs/TODO.md #ING-1")

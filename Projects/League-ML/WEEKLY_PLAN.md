@@ -20,6 +20,12 @@ Carried over from the draft's weekly plan and re-cut for v3: Milestones 0 and
 1 are nearly unchanged; the modelling milestones are new, because the models
 are networks now and there is more to learn in them.
 
+**Reset (2026-12):** the "built for you" parts are now pseudocode too (see
+`docs/TODO.md` § Scaffold). Before Week 2's demo can run, implement
+`evaluate.py`, `synthetic.py`, `datasets.py`, the floor, the MLP and
+`train.py`. That is roughly three to four extra sessions. Call them Weeks
+2a-2d. Week 10's "read the loop" then becomes "check the loop you wrote".
+
 **Week 1 is whenever you start** — the repo's stated order is C++ refresher →
 Hardware-Check → Stocks → this, so that may be a while. Nothing below is
 calendar-locked; it is ordered, not dated. If a week gives you two sessions,
@@ -56,8 +62,9 @@ Check boxes off as you go — same convention as `docs/TODO.md`.
   `py run.py static` and read `data_dragon.py` top to bottom — the working
   example of the client you are about to build by hand. Then one throwaway
   script of your own: any free public API, `requests`, parse, write, read back.
-  **Done when:** the demo prints two tables, `pytest` is green with the
-  expected skips, and your throwaway script runs.
+  **Done when:** `run.py static` works, `pytest` shows only the expected
+  skips and the scaffold's `NotImplementedError` failures, and your throwaway
+  script runs. (The demo prints its two tables after Weeks 2a-2d.)
 
 ---
 

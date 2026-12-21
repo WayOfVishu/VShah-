@@ -79,7 +79,18 @@ class RiotClient:
         method is the piece that actually satisfies Functional Requirement
         Section 8.
         """
-        raise NotImplementedError("RiotClient._request() is not implemented yet -- see docs/TODO.md #ING-2")
+        # Pseudocode:
+        #   for attempt in range(MAX_RETRIES):        (pick your own number)
+        #       self.rate_limiter.wait_if_needed()
+        #       resp = requests.get(url, headers=self._headers(), params=params, timeout=10)
+        #       self.rate_limiter.record_request()
+        #       200 -> return resp.json()
+        #       404 -> raise a specific "not found" error the caller can skip on
+        #       429 -> sleep Retry-After header seconds if present, else base * 2**attempt
+        #       5xx -> sleep base * 2**attempt + random jitter
+        #       other 4xx (401/403) -> raise straight away: retrying will not help
+        #   out of attempts -> raise an error naming the url and the last status
+        raise NotImplementedError("RiotClient._request -- see docs/TODO.md #ING-2")
 
     # --- match discovery -------------------------------------------------
 

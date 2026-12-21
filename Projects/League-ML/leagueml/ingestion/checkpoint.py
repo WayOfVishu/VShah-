@@ -28,20 +28,29 @@ Ingestion checkpointing -- makes a multi-session pull resumable.
 
 def mark_pending(match_id: str) -> None:
     """Record that we're about to attempt this match."""
-    raise NotImplementedError("mark_pending() is not implemented yet -- see docs/TODO.md #ING-3")
+    # Pseudocode: insert_row("ingestion_checkpoints", {match_id, status: "pending",
+    #   updated_at: now}) -- an upsert, so a retry overwrites the old status
+    raise NotImplementedError("mark_pending -- see docs/TODO.md #ING-3")
 
 
 def mark_done(match_id: str) -> None:
     """Record that this match's data was successfully stored."""
-    raise NotImplementedError("see docs/TODO.md #ING-3")
+    # Pseudocode: same upsert as mark_pending, status "done"
+    #   (call it only AFTER the rows and the raw JSON are written)
+    raise NotImplementedError("mark_done -- see docs/TODO.md #ING-3")
 
 
 def mark_failed(match_id: str) -> None:
     """Record that this match failed and won't be retried automatically."""
-    raise NotImplementedError("see docs/TODO.md #ING-3")
+    # Pseudocode: same upsert, status "failed"
+    raise NotImplementedError("mark_failed -- see docs/TODO.md #ING-3")
 
 
 def get_pending_match_ids(candidate_ids: list[str]) -> list[str]:
     """Given a list of match_ids you'd like to fetch, return the subset that
     still need work (i.e. filter out ones already marked 'done')."""
-    raise NotImplementedError("see docs/TODO.md #ING-3")
+    # Pseudocode:
+    #   done = set of match_ids with status "done" (fetch_all on ingestion_checkpoints)
+    #   decide whether "failed" ones are excluded too (your call)
+    #   return [m for m in candidate_ids if m not in done], keeping the input order
+    raise NotImplementedError("get_pending_match_ids -- see docs/TODO.md #ING-3")
