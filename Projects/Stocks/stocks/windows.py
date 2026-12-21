@@ -94,11 +94,16 @@ class Dataset(str, Enum):
 
     @property
     def is_text(self) -> bool:
-        return self in {Dataset.NEWS_BASELINE, Dataset.NEWS_RECENT, Dataset.MACRO}
+        # Pseudocode:
+        #   return True if self is one of the three text windows
+        #   (NEWS_BASELINE, NEWS_RECENT, MACRO), else False
+        raise NotImplementedError("Dataset.is_text")
 
     @property
     def is_tabular(self) -> bool:
-        return not self.is_text
+        # Pseudocode:
+        #   return the opposite of is_text
+        raise NotImplementedError("Dataset.is_tabular")
 
 
 def shift_months(d: date, months: int) -> date:
@@ -116,10 +121,12 @@ def shift_months(d: date, months: int) -> date:
     >>> shift_months(date(2024, 1, 15), -12)
     datetime.date(2023, 1, 15)
     """
-    total = (d.year * 12 + d.month - 1) + months
-    year, month = divmod(total, 12)
-    month += 1
-    return date(year, month, min(d.day, calendar.monthrange(year, month)[1]))
+    # Pseudocode:
+    #   count months since year 0: total = year * 12 + (month - 1) + months
+    #   split total back into (year, zero-based month) with divmod by 12
+    #   last_day = number of days in that target month   (calendar.monthrange)
+    #   return date(year, month, smaller of d.day and last_day)
+    raise NotImplementedError("shift_months")
 
 
 @dataclass(frozen=True, slots=True)
@@ -136,18 +143,25 @@ class DateWindow:
     end: date
 
     def __post_init__(self) -> None:
-        if self.start >= self.end:
-            raise ValueError(f"empty window: {self.start} >= {self.end}")
+        # Pseudocode:
+        #   if start is not strictly before end: raise ValueError("empty window ...")
+        raise NotImplementedError("DateWindow.__post_init__")
 
     def contains(self, d: date) -> bool:
-        return self.start <= d < self.end
+        # Pseudocode:
+        #   return start <= d < end        (half-open: end is excluded)
+        raise NotImplementedError("DateWindow.contains")
 
     @property
     def days(self) -> int:
-        return (self.end - self.start).days
+        # Pseudocode:
+        #   return the number of days between start and end
+        raise NotImplementedError("DateWindow.days")
 
     def __str__(self) -> str:
-        return f"[{self.start.isoformat()}, {self.end.isoformat()})"
+        # Pseudocode:
+        #   return "[<start ISO>, <end ISO>)"   -- the ")" shows end is excluded
+        raise NotImplementedError("DateWindow.__str__")
 
 
 @dataclass(frozen=True, slots=True)
@@ -169,38 +183,53 @@ class WindowSpec:
 
     @classmethod
     def for_as_of(cls, as_of: date | None = None, **overrides: int) -> "WindowSpec":
-        return cls(as_of=as_of or date.today(), **overrides)
+        # Pseudocode:
+        #   build a WindowSpec with as_of (default: today) and any lookback overrides
+        raise NotImplementedError("WindowSpec.for_as_of")
 
     # --- the five windows ------------------------------------------------
+    # Every window ENDS at as_of (except news_baseline, which ends where
+    # news_recent starts). Use shift_months to step backwards.
 
     @property
     def prices_equity(self) -> DateWindow:
-        return DateWindow(shift_months(self.as_of, -12 * self.equity_years), self.as_of)
+        # Pseudocode:
+        #   return DateWindow(as_of minus equity_years years, as_of)
+        raise NotImplementedError("WindowSpec.prices_equity")
 
     @property
     def news_baseline(self) -> DateWindow:
-        return DateWindow(
-            shift_months(self.as_of, -self.news_months),
-            shift_months(self.as_of, -self.recent_months),
-        )
+        # Pseudocode:
+        #   return DateWindow(as_of minus news_months, as_of minus recent_months)
+        raise NotImplementedError("WindowSpec.news_baseline")
 
     @property
     def news_recent(self) -> DateWindow:
-        return DateWindow(shift_months(self.as_of, -self.recent_months), self.as_of)
+        # Pseudocode:
+        #   return DateWindow(as_of minus recent_months, as_of)
+        raise NotImplementedError("WindowSpec.news_recent")
 
     @property
     def prices_index(self) -> DateWindow:
-        return DateWindow(shift_months(self.as_of, -12 * self.index_years), self.as_of)
+        # Pseudocode:
+        #   return DateWindow(as_of minus index_years years, as_of)
+        raise NotImplementedError("WindowSpec.prices_index")
 
     @property
     def macro(self) -> DateWindow:
-        return DateWindow(shift_months(self.as_of, -self.macro_months), self.as_of)
+        # Pseudocode:
+        #   return DateWindow(as_of minus macro_months, as_of)
+        raise NotImplementedError("WindowSpec.macro")
 
     def window(self, ds: Dataset) -> DateWindow:
-        return getattr(self, ds.value)
+        # Pseudocode:
+        #   return the property whose name equals ds.value (hint: getattr)
+        raise NotImplementedError("WindowSpec.window")
 
     def all_windows(self) -> dict[Dataset, DateWindow]:
-        return {ds: self.window(ds) for ds in Dataset}
+        # Pseudocode:
+        #   return {dataset: window(dataset) for every Dataset member}
+        raise NotImplementedError("WindowSpec.all_windows")
 
     # --- the label side --------------------------------------------------
 
@@ -213,8 +242,10 @@ class WindowSpec:
         `horizon_days` is in *trading* days, hence the 7/5 widening plus a few
         days of slack for holidays.
         """
-        calendar_days = int(horizon_days * 7 / 5) + 5
-        return DateWindow(self.as_of, self.as_of + timedelta(days=calendar_days))
+        # Pseudocode:
+        #   calendar_days = trading days * 7/5 (weekends), plus ~5 days holiday slack
+        #   return DateWindow(as_of, as_of + calendar_days)
+        raise NotImplementedError("WindowSpec.label_window")
 
     def is_labellable(self, today: date | None = None,
                       horizon_days: int = DEFAULT_HORIZON_DAYS) -> bool:
@@ -224,13 +255,16 @@ class WindowSpec:
         30-day outcome has not happened yet. Silently including them is how you
         end up training on a target column that is mostly NaN.
         """
-        return self.label_window(horizon_days).end <= (today or date.today())
+        # Pseudocode:
+        #   return True if label_window(horizon_days).end is on or before today
+        raise NotImplementedError("WindowSpec.is_labellable")
 
     def describe(self) -> str:
-        rows = [f"as_of {self.as_of.isoformat()}"]
-        rows += [f"  {ds.value:<14} {self.window(ds)}  ({self.window(ds).days:>5}d)"
-                 for ds in Dataset]
-        return "\n".join(rows)
+        # Pseudocode:
+        #   first line: "as_of <date>"
+        #   then one line per Dataset: name, its window, and its length in days
+        #   join lines with newlines
+        raise NotImplementedError("WindowSpec.describe")
 
 
 def as_of_grid(
@@ -260,13 +294,13 @@ def as_of_grid(
     Rows whose forward window has not finished are dropped, not returned with a
     null label.
     """
-    if step_days < 1:
-        raise ValueError("step_days must be >= 1")
-    today = today or date.today()
-
-    out, cursor = [], start
-    while cursor <= end:
-        if WindowSpec.for_as_of(cursor).is_labellable(today, horizon_days):
-            out.append(cursor)
-        cursor += timedelta(days=step_days)
-    return out
+    # Pseudocode:
+    #   if step_days < 1: raise ValueError
+    #   today defaults to date.today()
+    #   cursor = start; out = []
+    #   while cursor <= end:
+    #       if the WindowSpec for cursor is labellable (forward window finished):
+    #           append cursor to out
+    #       move cursor forward by step_days
+    #   return out
+    raise NotImplementedError("as_of_grid")

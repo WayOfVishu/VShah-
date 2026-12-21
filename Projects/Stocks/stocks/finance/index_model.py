@@ -24,6 +24,8 @@ moves the index already accounts for.
 
 `fit_scl` is therefore not decoration -- `features/tabular.py` calls it, and
 `residual_series` produces the cleanest single target this project has.
+
+SCAFFOLD: every body below is pseudocode for you to implement.
 """
 
 from __future__ import annotations
@@ -69,31 +71,37 @@ class SCLResult:
 
     @property
     def alpha_tstat(self) -> float:
-        return self.alpha / self.alpha_stderr if self.alpha_stderr else float("nan")
+        # Pseudocode: alpha / alpha_stderr (NaN if stderr is 0)
+        raise NotImplementedError("SCLResult.alpha_tstat")
 
     @property
     def beta_tstat(self) -> float:
-        return self.beta / self.beta_stderr if self.beta_stderr else float("nan")
+        # Pseudocode: beta / beta_stderr (NaN if stderr is 0)
+        raise NotImplementedError("SCLResult.beta_tstat")
 
     @property
     def annualized_alpha(self) -> float:
         """Alpha scaled to a year. Returns compound, so this is not alpha * periods."""
-        return (1.0 + self.alpha) ** self.periods_per_year - 1.0
+        # Pseudocode: (1 + alpha) ^ periods_per_year - 1
+        raise NotImplementedError("SCLResult.annualized_alpha")
 
     @property
     def correlation(self) -> float:
         """sqrt(R^2), signed by beta -- the chapter reports this alongside R-square."""
-        return float(np.sign(self.beta) * np.sqrt(max(self.r_squared, 0.0)))
+        # Pseudocode: sign(beta) * sqrt(max(r_squared, 0))
+        raise NotImplementedError("SCLResult.correlation")
 
     @property
     def systematic_variance_share(self) -> float:
         """Same number as R-square, named for what it means in F1's decomposition."""
-        return self.r_squared
+        # Pseudocode: return r_squared
+        raise NotImplementedError("SCLResult.systematic_variance_share")
 
     @property
     def firm_specific_variance_share(self) -> float:
         """1 - R^2. The share of variance that DS2/DS3 text features have to explain."""
-        return 1.0 - self.r_squared
+        # Pseudocode: return 1 - r_squared
+        raise NotImplementedError("SCLResult.firm_specific_variance_share")
 
     @property
     def information_ratio(self) -> float:
@@ -103,7 +111,8 @@ class SCLResult:
         ratio is not -- Sharpe charges the name for diversifiable risk, this
         does not.
         """
-        return self.alpha / self.residual_std if self.residual_std else float("nan")
+        # Pseudocode: alpha / residual_std (NaN if residual_std is 0)
+        raise NotImplementedError("SCLResult.information_ratio")
 
 
 def fit_scl(
@@ -120,55 +129,30 @@ def fit_scl(
     10% and excellent when they yielded 3%, and a regression on total returns
     cannot tell those apart.
 
-    Implemented with `np.polyfit` rather than statsmodels to keep the dependency
-    list short -- ordinary least squares on one regressor is a closed form, and
-    the standard errors below are the textbook formulas rather than anything
-    exotic.
+    Ordinary least squares on one regressor is a closed form (np.polyfit with
+    degree 1 does it), and the standard errors below are the textbook formulas
+    rather than anything exotic -- no statsmodels needed.
 
     The two series are inner-joined on their index first, so a stock that did
     not trade on a day the index did is dropped rather than silently misaligned
     by one bar. Misalignment by one bar is a real and very hard-to-spot way to
     manufacture alpha out of nothing.
     """
-    joined = pd.concat(
-        {"stock": stock_excess, "market": market_excess}, axis=1, join="inner"
-    ).dropna()
-
-    n = len(joined)
-    if n < 3:
-        raise ValueError(f"need at least 3 aligned observations, got {n}")
-
-    x = joined["market"].to_numpy(float)
-    y = joined["stock"].to_numpy(float)
-
-    beta, alpha = np.polyfit(x, y, 1)
-
-    fitted = alpha + beta * x
-    resid = y - fitted
-
-    ss_res = float(resid @ resid)
-    ss_tot = float(((y - y.mean()) ** 2).sum())
-    r_squared = 1.0 - ss_res / ss_tot if ss_tot > 0 else float("nan")
-
-    # Residual standard error uses n - 2 degrees of freedom: two parameters
-    # (alpha, beta) were estimated from the same data.
-    dof = n - 2
-    resid_var = ss_res / dof
-    sxx = float(((x - x.mean()) ** 2).sum())
-
-    beta_se = float(np.sqrt(resid_var / sxx)) if sxx > 0 else float("nan")
-    alpha_se = float(np.sqrt(resid_var * (1.0 / n + x.mean() ** 2 / sxx))) if sxx > 0 else float("nan")
-
-    return SCLResult(
-        alpha=float(alpha),
-        beta=float(beta),
-        r_squared=float(r_squared),
-        residual_std=float(np.sqrt(resid_var)),
-        alpha_stderr=alpha_se,
-        beta_stderr=beta_se,
-        n_obs=n,
-        periods_per_year=periods_per_year,
-    )
+    # Pseudocode:
+    #   join stock and market on their dates (inner join), drop NaN rows
+    #   n = number of rows; if n < 3: raise ValueError
+    #   x = market column, y = stock column (as float arrays)
+    #   fit y = alpha + beta * x by least squares
+    #   resid = y - (alpha + beta * x)
+    #   ss_res = sum(resid^2); ss_tot = sum((y - mean y)^2)
+    #   r_squared = 1 - ss_res / ss_tot   (NaN if ss_tot is 0)
+    #   resid_var = ss_res / (n - 2)       -- two parameters were estimated
+    #   sxx = sum((x - mean x)^2)
+    #   beta_se  = sqrt(resid_var / sxx)
+    #   alpha_se = sqrt(resid_var * (1/n + mean(x)^2 / sxx))
+    #   return SCLResult(alpha, beta, r_squared, sqrt(resid_var),
+    #                    alpha_se, beta_se, n, periods_per_year)
+    raise NotImplementedError("fit_scl")
 
 
 def residual_series(
@@ -185,11 +169,11 @@ def residual_series(
     Consider it as an alternative target in `features/assemble.py` -- it is
     wired up there behind `target="residual"`.
     """
-    scl = scl or fit_scl(stock_excess, market_excess)
-    joined = pd.concat(
-        {"stock": stock_excess, "market": market_excess}, axis=1, join="inner"
-    ).dropna()
-    return joined["stock"] - (scl.alpha + scl.beta * joined["market"])
+    # Pseudocode:
+    #   if no scl given: scl = fit_scl(stock_excess, market_excess)
+    #   inner-join the two series on dates, drop NaNs
+    #   return stock - (scl.alpha + scl.beta * market)
+    raise NotImplementedError("residual_series")
 
 
 def rolling_beta(
@@ -205,18 +189,18 @@ def rolling_beta(
     has been climbing means the name is becoming more macro-sensitive, which
     shifts predictive weight from DS3 (sentiment) toward DS2 (the indices).
     """
-    joined = pd.concat(
-        {"stock": stock_excess, "market": market_excess}, axis=1, join="inner"
-    ).dropna()
-
-    cov = joined["stock"].rolling(window).cov(joined["market"])
-    var = joined["market"].rolling(window).var()
-    return (cov / var).rename("rolling_beta")
+    # Pseudocode:
+    #   inner-join on dates, drop NaNs
+    #   beta_t = rolling covariance(stock, market) / rolling variance(market)
+    #            over the trailing `window` bars
+    #   return that series, named "rolling_beta"
+    raise NotImplementedError("rolling_beta")
 
 
 def information_ratio(alpha: float, residual_std: float) -> float:
     """Chapter 8, F5: alpha / sigma(e). Free function for use outside SCLResult."""
-    return alpha / residual_std if residual_std else float("nan")
+    # Pseudocode: alpha / residual_std (NaN if residual_std is 0)
+    raise NotImplementedError("information_ratio")
 
 
 def treynor_black_weights(alphas: pd.Series, residual_variances: pd.Series) -> pd.Series:
@@ -229,14 +213,12 @@ def treynor_black_weights(alphas: pd.Series, residual_variances: pd.Series) -> p
     Not needed to forecast one stock, but this is where the project goes if you
     extend it from "predict this ticker" to "rank a universe and build a
     portfolio" -- the model's per-name predicted alpha feeds straight in here.
-    Left implemented rather than stubbed because it is four lines and having it
-    present makes the extension obvious.
     """
-    ratios = (alphas / residual_variances).dropna()
-    total = ratios.sum()
-    if total == 0:
-        raise ValueError("alpha/residual-variance ratios sum to zero; weights undefined")
-    return ratios / total
+    # Pseudocode:
+    #   ratios = alpha_i / residual_variance_i, dropping NaNs
+    #   total = sum of ratios; if total == 0: raise ValueError
+    #   return ratios / total
+    raise NotImplementedError("treynor_black_weights")
 
 
 def combined_sharpe_squared(market_sharpe: float, active_information_ratio: float) -> float:
@@ -253,4 +235,5 @@ def combined_sharpe_squared(market_sharpe: float, active_information_ratio: floa
     out-of-sample testing are small. `evaluate.py` reports this number so the
     result is stated in the units the textbook uses.
     """
-    return market_sharpe**2 + active_information_ratio**2
+    # Pseudocode: market_sharpe^2 + active_information_ratio^2
+    raise NotImplementedError("combined_sharpe_squared")

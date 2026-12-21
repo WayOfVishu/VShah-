@@ -5,30 +5,25 @@ is that two stocks with the same market beta can respond completely differently
 to an interest-rate shock, and collapsing that into a single beta throws the
 difference away.
 
-**What this project was doing before, and why it is not the same thing.**
-`features/tabular.py` already regresses the stock against four indices -- but
-*separately*, one univariate fit each. Four single-factor models are not a
-multifactor model. Because the S&P 500 and the NASDAQ are correlated around
-0.9, `scl_gspc_beta` and `scl_ixic_beta` are largely the same number twice, and
-neither is the *marginal* sensitivity to tech given broad-market exposure.
+**Why this is not the same as several single-factor fits.**
+`features/tabular.py` regresses the stock against four indices *separately*,
+one univariate fit each. Four single-factor models are not a multifactor model.
+Because the S&P 500 and the NASDAQ are correlated around 0.9,
+`scl_gspc_beta` and `scl_ixic_beta` are largely the same number twice.
 `fit_multifactor` runs one joint regression, so each loading is conditional on
 the others, which is the quantity Chapter 10 is actually about.
 
 **The factor proxies here are proxies, and the naming says so.** Real
-Fama-French SMB and HML come from Ken French's data library, built from CRSP
-book-to-market sorts. This module builds `smb_proxy` and `hml_proxy` from
-long-short spreads between index ETFs, because those are free, keyless, and
-already flowing through DS2. They are correlated with the real factors but they
-are not them, and any loading estimated against them should be read as
-directional rather than comparable to a published FF loading. Chapter 10's own
-closing caution -- that empirically chosen factors are unstable once
-discovered -- applies doubly to a proxy of a proxy.
+Fama-French SMB and HML come from Ken French's data library. This module builds
+`smb_proxy` and `hml_proxy` from long-short spreads between index ETFs, because
+those are free, keyless, and already flowing through DS2. Read any loading
+against them as directional, not comparable to a published FF loading.
 
 The APT half of the chapter (F1, F4) is arbitrage logic rather than estimation:
 a replicating portfolio matched on factor betas, and the riskless profit when
-its expected return differs from the portfolio it replicates. Implemented
-because the worked examples pin it, and because `arbitrage_profit` is the
-cleanest statement of what a mispricing is worth.
+its expected return differs from the portfolio it replicates.
+
+SCAFFOLD: every body below is pseudocode for you to implement.
 """
 
 from __future__ import annotations
@@ -75,11 +70,13 @@ class MultiFactorResult:
 
     @property
     def alpha_tstat(self) -> float:
-        return self.alpha / self.alpha_stderr if self.alpha_stderr else float("nan")
+        # Pseudocode: alpha / alpha_stderr (NaN if stderr is 0 or missing)
+        raise NotImplementedError("MultiFactorResult.alpha_tstat")
 
     @property
     def annualized_alpha(self) -> float:
-        return (1.0 + self.alpha) ** self.periods_per_year - 1.0
+        # Pseudocode: (1 + alpha) ^ periods_per_year - 1
+        raise NotImplementedError("MultiFactorResult.annualized_alpha")
 
     @property
     def firm_specific_variance_share(self) -> float:
@@ -87,15 +84,16 @@ class MultiFactorResult:
 
         Worth comparing to the single-index `scl_*_firm_specific_share`. If the
         multifactor R-squared is much higher, the extra factors are explaining
-        variance the single-index model was mislabelling as firm-specific --
-        which means the text features were being asked to explain something
-        that was systematic all along.
+        variance the single-index model was mislabelling as firm-specific.
         """
-        return 1.0 - self.r_squared
+        # Pseudocode: 1 - r_squared
+        raise NotImplementedError("MultiFactorResult.firm_specific_variance_share")
 
     def tstat(self, factor: str) -> float:
-        se = self.standard_errors.get(factor)
-        return self.betas[factor] / se if se else float("nan")
+        # Pseudocode:
+        #   se = standard error for this factor (may be missing)
+        #   return betas[factor] / se, or NaN if se is missing/zero
+        raise NotImplementedError("MultiFactorResult.tstat")
 
 
 def fit_multifactor(
@@ -106,76 +104,34 @@ def fit_multifactor(
     """Joint OLS of stock excess returns on several factor series (F3).
 
     All series are inner-joined before fitting, so a day any one factor is
-    missing drops out of the whole regression. That is stricter than fitting
-    each factor on its own available days, and deliberately so: loadings from
-    regressions run on different day-sets are not comparable to each other,
-    which defeats the purpose of fitting them jointly.
+    missing drops out of the whole regression. Loadings from regressions run on
+    different day-sets are not comparable to each other.
 
-    `stock_excess` must be excess returns for the same Chapter 8 reason the SCL
-    requires them. The factor series are already spreads (SMB, HML) or excess
-    market returns; a spread between two risky assets is self-financing and
-    needs no further risk-free adjustment -- subtracting r_f from an SMB series
-    would be a real error, not a harmless one.
+    The factor series are already spreads (SMB, HML) or excess market returns;
+    a spread between two risky assets is self-financing and needs no further
+    risk-free adjustment.
 
-    Solved with `np.linalg.lstsq` rather than the normal equations, which is
-    slower and much better conditioned. These factors are correlated by
-    construction and `(X'X)^-1` on correlated columns is exactly where a naive
-    implementation quietly loses precision.
+    Solve with a least-squares solver (np.linalg.lstsq), not the normal
+    equations: these factors are correlated by construction and inverting X'X
+    on correlated columns is where a naive implementation loses precision.
     """
-    if not factors:
-        raise ValueError("need at least one factor series")
-
-    joined = pd.concat({"stock": stock_excess, **factors}, axis=1, join="inner").dropna()
-
-    names = list(factors)
-    n = len(joined)
-    k = len(names)
-    # n - k - 1 degrees of freedom, and a regression with none of them left is
-    # not underdetermined so much as meaningless: it fits perfectly by
-    # construction and reports R-squared 1.0.
-    if n < k + 2:
-        raise ValueError(f"need at least {k + 2} aligned observations for {k} factors, got {n}")
-
-    y = joined["stock"].to_numpy(float)
-    # Leading column of ones is the intercept (alpha).
-    X = np.column_stack([np.ones(n)] + [joined[name].to_numpy(float) for name in names])
-
-    coefs, *_ = np.linalg.lstsq(X, y, rcond=None)
-    fitted = X @ coefs
-    resid = y - fitted
-
-    ss_res = float(resid @ resid)
-    ss_tot = float(((y - y.mean()) ** 2).sum())
-    r_squared = 1.0 - ss_res / ss_tot if ss_tot > 0 else float("nan")
-
-    dof = n - k - 1
-    resid_var = ss_res / dof
-    # Adjusted R-squared, because adding a factor can only raise the raw one.
-    # With four correlated proxies against a couple of years of daily bars, the
-    # unadjusted figure will flatter every model that adds columns.
-    adj_r_squared = 1.0 - (1.0 - r_squared) * (n - 1) / dof if np.isfinite(r_squared) else float("nan")
-
-    try:
-        # Standard errors from the diagonal of resid_var * (X'X)^-1. pinv rather
-        # than inv so near-collinear factors degrade to a least-norm solution
-        # instead of raising -- the loadings are then unreliable, which the
-        # t-statistics will show, rather than absent.
-        cov = resid_var * np.linalg.pinv(X.T @ X)
-        errs = np.sqrt(np.clip(np.diag(cov), 0.0, None))
-    except np.linalg.LinAlgError:
-        errs = np.full(k + 1, np.nan)
-
-    return MultiFactorResult(
-        alpha=float(coefs[0]),
-        betas={name: float(c) for name, c in zip(names, coefs[1:])},
-        r_squared=float(r_squared),
-        adj_r_squared=float(adj_r_squared),
-        residual_std=float(np.sqrt(resid_var)),
-        standard_errors={name: float(e) for name, e in zip(names, errs[1:])},
-        alpha_stderr=float(errs[0]),
-        n_obs=n,
-        periods_per_year=periods_per_year,
-    )
+    # Pseudocode:
+    #   if no factors: raise ValueError
+    #   inner-join stock + every factor on dates, drop NaN rows
+    #   n = rows, k = number of factors
+    #   if n < k + 2: raise ValueError  (need at least one degree of freedom)
+    #   y = stock column
+    #   X = [column of ones (the intercept), then one column per factor]
+    #   coefs = least-squares solution of X @ coefs = y
+    #   resid = y - X @ coefs
+    #   r_squared = 1 - ss_res / ss_tot
+    #   dof = n - k - 1; resid_var = ss_res / dof
+    #   adj_r_squared = 1 - (1 - r_squared) * (n - 1) / dof
+    #   standard errors = sqrt of the diagonal of resid_var * pseudo-inverse(X'X)
+    #       (clip negatives to 0 before sqrt; fall back to NaNs on LinAlgError)
+    #   return MultiFactorResult with alpha = coefs[0], betas = {name: coef},
+    #       standard_errors = {name: se}, alpha_stderr = se[0], etc.
+    raise NotImplementedError("fit_multifactor")
 
 
 def multifactor_expected_return(
@@ -187,20 +143,16 @@ def multifactor_expected_return(
 
         E(r_P) = r_f + sum_k beta_Pk * [E(r_k) - r_f]
 
-    `factor_premia` are premia -- already net of r_f for factor portfolios, and
-    already spreads for SMB/HML. The total risk premium is the sum of the
-    compensation for each separate exposure, which is why Example 10.3's
-    portfolio can have both betas below 1 and still carry a 9% risk premium.
-    That is the chapter's headline point: "aggressive versus defensive" is a
-    statement about the sum, not about any single beta.
+    `factor_premia` are premia -- already net of r_f. "Aggressive versus
+    defensive" is a statement about the sum, not about any single beta.
 
     Factors present in `betas` but absent from `factor_premia` are treated as
-    unpriced (zero premium) rather than raising. A factor can be a genuine
-    source of covariation without carrying a risk premium, and that is a
-    modelling claim the caller is entitled to make by omission.
+    unpriced (zero premium) rather than raising.
     """
-    premium = sum(beta * factor_premia.get(name, 0.0) for name, beta in betas.items())
-    return risk_free_rate + premium
+    # Pseudocode:
+    #   premium = sum over factors of beta * premium (missing premium counts as 0)
+    #   return risk_free_rate + premium
+    raise NotImplementedError("multifactor_expected_return")
 
 
 def replicating_weights(
@@ -208,20 +160,18 @@ def replicating_weights(
 ) -> dict[str, float]:
     """Chapter 10, F4: weights of portfolio Q matching a target's factor betas.
 
-    With one pure factor portfolio per factor (each with beta 1 on its own
-    factor and 0 on the others), matching betas is trivial: the weight on
-    factor portfolio k *is* beta_k, and T-bills absorb the remainder so the
-    weights sum to one. Example 10.4's 0.5 / 0.75 / -0.25 falls straight out --
-    the negative T-bill weight means borrowing at the risk-free rate.
+    With one pure factor portfolio per factor, the weight on factor portfolio k
+    *is* beta_k, and T-bills absorb the remainder so the weights sum to one.
+    Example 10.4's 0.5 / 0.75 / -0.25 falls straight out -- the negative T-bill
+    weight means borrowing at the risk-free rate.
 
-    Returns the factor weights plus a `risk_free` entry. Trivial arithmetic,
-    but writing it down is what makes the arbitrage argument concrete rather
-    than a paragraph, and the negative T-bill weight is the part people get
-    wrong when doing it by hand.
+    Returns the factor weights plus a `risk_free` entry.
     """
-    weights = dict(target_betas)
-    weights["risk_free"] = 1.0 - sum(target_betas.values())
-    return weights
+    # Pseudocode:
+    #   weights = copy of target_betas
+    #   weights["risk_free"] = 1 - sum of the betas
+    #   return weights
+    raise NotImplementedError("replicating_weights")
 
 
 def arbitrage_profit(
@@ -232,52 +182,35 @@ def arbitrage_profit(
         profit = dollars * [E(r_Q) - E(r_A)]
 
     Riskless and zero-net-investment *only* because Q was built to match A's
-    factor betas exactly, so the systematic exposures cancel. Chapter 10's LO3
-    is careful that this holds exactly for well-diversified portfolios and only
-    approximately for individual securities, which still carry firm-specific
-    risk -- meaning a single mispriced stock cannot actually be arbitraged
-    risklessly. Chapter 12's Royal Dutch/Shell example is what that limitation
-    looks like when it costs someone six years of losses.
+    factor betas exactly. Holds exactly for well-diversified portfolios and
+    only approximately for individual securities.
     """
-    return dollars * (replicating_return - actual_return)
+    # Pseudocode: dollars * (replicating_return - actual_return)
+    raise NotImplementedError("arbitrage_profit")
 
 
 def smb_proxy(small_cap_returns: pd.Series, large_cap_returns: pd.Series) -> pd.Series:
     """A Small-Minus-Big proxy: small-cap index return minus large-cap (F3).
 
-    Built from `^RUT` minus `^GSPC` with the tickers this project already
-    fetches. Chapter 11's size effect (F3, a 7.65%/yr spread between the
-    smallest and largest NYSE deciles, 1926-2015) is the anomaly this factor
-    was constructed to price.
-
-    **Honest about what it is not.** Fama-French's SMB sorts the whole CRSP
-    universe into size deciles and takes a genuine long-short of the extremes.
-    The Russell 2000 minus the S&P 500 is a spread between two *cap-weighted
-    indices whose constituents differ in more than size* -- sector composition
-    especially, since small-cap indices carry far more regional banks and far
-    fewer megacap technology names. A loading on this series is a loading on
-    "small-cap-index-relative performance", which is correlated with SMB and is
-    not SMB.
+    Built from `^RUT` minus `^GSPC`. The Russell 2000 minus the S&P 500 is a
+    spread between two cap-weighted indices whose constituents differ in more
+    than size (sector mix especially), so it is correlated with SMB and is not
+    SMB.
     """
-    joined = pd.concat({"small": small_cap_returns, "big": large_cap_returns},
-                       axis=1, join="inner").dropna()
-    return (joined["small"] - joined["big"]).rename("smb")
+    # Pseudocode:
+    #   inner-join the two series on dates, drop NaNs
+    #   return small - big, named "smb"
+    raise NotImplementedError("smb_proxy")
 
 
 def hml_proxy(value_returns: pd.Series, growth_returns: pd.Series) -> pd.Series:
     """A High-Minus-Low (book-to-market) proxy: value index minus growth index.
 
     Built from a value ETF minus a growth ETF (IWD - IWF by default in
-    `config.DEFAULT_FACTOR_TICKERS`). Same caveat as `smb_proxy`, and slightly
-    worse: index providers disagree about what "value" means, so the proxy
-    inherits one vendor's definition of book-to-market rather than the
-    academic sort.
-
-    Kept anyway because the alternative is having no value dimension at all,
-    and Chapter 10's argument is precisely that a single market beta cannot see
-    this axis. A crude measurement of a real dimension beats a clean
-    measurement of nothing -- as long as the docstring says which it is.
+    `config.DEFAULT_FACTOR_TICKERS`). Inherits one vendor's definition of
+    "value" rather than the academic sort.
     """
-    joined = pd.concat({"value": value_returns, "growth": growth_returns},
-                       axis=1, join="inner").dropna()
-    return (joined["value"] - joined["growth"]).rename("hml")
+    # Pseudocode:
+    #   inner-join the two series on dates, drop NaNs
+    #   return value - growth, named "hml"
+    raise NotImplementedError("hml_proxy")

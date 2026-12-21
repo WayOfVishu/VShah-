@@ -9,6 +9,9 @@ never percentages. 8% is `0.08`. Mixing the two is the single most common way
 to get a plausible-looking wrong answer out of this kind of code -- a Sharpe
 ratio comes out 100x too small and still looks like a number -- so there is no
 percent-accepting variant of anything here.
+
+SCAFFOLD: every body below is pseudocode for you to implement.
+tests/test_finance.py pins the textbook's worked examples -- run it as you go.
 """
 
 from __future__ import annotations
@@ -36,7 +39,10 @@ TRADING_DAYS_PER_YEAR = 252
 
 def simple_returns(prices: pd.Series) -> pd.Series:
     """Period-over-period simple return, r_t = P_t / P_{t-1} - 1."""
-    return prices.pct_change()
+    # Pseudocode:
+    #   for each t: price today / price yesterday - 1   (first entry is NaN)
+    #   hint: pandas has a one-call method for this
+    raise NotImplementedError("simple_returns")
 
 
 def log_returns(prices: pd.Series) -> pd.Series:
@@ -47,7 +53,10 @@ def log_returns(prices: pd.Series) -> pd.Series:
     daily ones, so a rolling sum is the correct aggregation), and they are far
     closer to symmetric, which suits the squared-error losses in `pipeline.py`.
     """
-    return np.log(prices / prices.shift(1))
+    # Pseudocode:
+    #   divide each price by the previous price (shift the series by 1)
+    #   take the natural log of that ratio
+    raise NotImplementedError("log_returns")
 
 
 def holding_period_return(p_start: float, p_end: float, income: float = 0.0) -> float:
@@ -58,9 +67,10 @@ def holding_period_return(p_start: float, p_end: float, income: float = 0.0) -> 
     you are feeding it a dividend-adjusted price series you should leave
     `income` at zero or you will count dividends twice.
     """
-    if p_start <= 0:
-        raise ValueError("starting price must be positive")
-    return (p_end - p_start + income) / p_start
+    # Pseudocode:
+    #   if p_start <= 0: raise ValueError
+    #   return (price gain + income) / p_start
+    raise NotImplementedError("holding_period_return")
 
 
 def annualize(total_return: float, years: float) -> float:
@@ -69,9 +79,10 @@ def annualize(total_return: float, years: float) -> float:
     Converts a return earned over `years` into the equivalent constant annual
     rate, which is what makes horizons of different lengths comparable.
     """
-    if years <= 0:
-        raise ValueError("years must be positive")
-    return (1.0 + total_return) ** (1.0 / years) - 1.0
+    # Pseudocode:
+    #   if years <= 0: raise ValueError
+    #   return (1 + total_return) raised to (1 / years), minus 1
+    raise NotImplementedError("annualize")
 
 
 def effective_annual_rate(apr: float, periods_per_year: int) -> float:
@@ -81,16 +92,19 @@ def effective_annual_rate(apr: float, periods_per_year: int) -> float:
     year, so a monthly-compounding instrument can be compared with a quarterly
     one. Pass `periods_per_year=0` for continuous compounding.
     """
-    if periods_per_year == 0:
-        return float(np.expm1(apr))
-    if periods_per_year < 0:
-        raise ValueError("periods_per_year must be >= 0")
-    return (1.0 + apr / periods_per_year) ** periods_per_year - 1.0
+    # Pseudocode:
+    #   if periods_per_year == 0: continuous case, return exp(apr) - 1
+    #       (np.expm1 is the numerically careful way)
+    #   if periods_per_year < 0: raise ValueError
+    #   return (1 + apr / n) ** n - 1
+    raise NotImplementedError("effective_annual_rate")
 
 
 def arithmetic_mean_return(returns: pd.Series) -> float:
     """The simple average. The correct estimator of *next period's* expected return."""
-    return float(returns.mean())
+    # Pseudocode:
+    #   return the plain mean of the series, as a float
+    raise NotImplementedError("arithmetic_mean_return")
 
 
 def geometric_mean_return(returns: pd.Series) -> float:
@@ -105,14 +119,12 @@ def geometric_mean_return(returns: pd.Series) -> float:
     arithmetic mean as historical performance overstates it, which is a known
     way to make a backtest look better than it was.
     """
-    r = returns.dropna()
-    if r.empty:
-        return float("nan")
-    if (r <= -1.0).any():
-        # A -100% return wipes the position out; the product is zero and the
-        # geometric mean is -100% regardless of what follows.
-        return -1.0
-    return float(np.exp(np.log1p(r).mean()) - 1.0)
+    # Pseudocode:
+    #   drop NaNs; if nothing left: return NaN
+    #   if any return <= -100%: return -1.0  (position wiped out, product is 0)
+    #   average of log(1 + r), then exp(that) - 1
+    #       (same as the n-th root of the product, but no overflow on long series)
+    raise NotImplementedError("geometric_mean_return")
 
 
 def real_rate_exact(nominal: float, inflation: float) -> float:
@@ -121,7 +133,9 @@ def real_rate_exact(nominal: float, inflation: float) -> float:
     >>> round(real_rate_exact(0.08, 0.05), 4)
     0.0286
     """
-    return (1.0 + nominal) / (1.0 + inflation) - 1.0
+    # Pseudocode:
+    #   return (1 + nominal) / (1 + inflation) - 1
+    raise NotImplementedError("real_rate_exact")
 
 
 def real_rate_approx(nominal: float, inflation: float) -> float:
@@ -132,7 +146,9 @@ def real_rate_approx(nominal: float, inflation: float) -> float:
     material at bond-desk scale and negligible at this project's scale. Kept
     alongside the exact form so the difference is visible rather than assumed.
     """
-    return nominal - inflation
+    # Pseudocode:
+    #   return nominal - inflation
+    raise NotImplementedError("real_rate_approx")
 
 
 def forward_log_return(prices: pd.Series, horizon_days: int) -> pd.Series:
@@ -148,7 +164,9 @@ def forward_log_return(prices: pd.Series, horizon_days: int) -> pd.Series:
     not have their future yet. Do not fill them. Drop the rows. Imputing a
     target is not a missing-data problem, it is fabricating labels.
     """
-    if horizon_days < 1:
-        raise ValueError("horizon_days must be >= 1")
-    log_p = np.log(prices)
-    return log_p.shift(-horizon_days) - log_p
+    # Pseudocode:
+    #   if horizon_days < 1: raise ValueError
+    #   log_p = log of prices
+    #   return log_p shifted BACKWARDS by horizon_days (i.e. the future value)
+    #          minus log_p
+    raise NotImplementedError("forward_log_return")
