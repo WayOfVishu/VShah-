@@ -74,7 +74,7 @@ add_library(sysdiag_core STATIC
 target_include_directories(sysdiag_core PUBLIC include)
 target_link_libraries(sysdiag_core PUBLIC nlohmann_json::nlohmann_json)
 
-# --- sysdiag_engine: the CLI binary netdiag.py invokes as a subprocess ---
+# --- sysdiag_engine: the CLI binary hwcheck (Go) invokes as a subprocess ---
 add_executable(sysdiag_engine src/main.cpp)
 target_link_libraries(sysdiag_engine PRIVATE sysdiag_core)
 

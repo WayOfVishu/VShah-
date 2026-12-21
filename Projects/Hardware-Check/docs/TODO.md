@@ -1,11 +1,17 @@
 # TODO — consolidated task list
 
-Everything below is a stub somewhere in the repo (`NotImplementedError` on
-the Python side, `std::logic_error` on the C++ side — see
-`docs/project-charter.md` Section 18 for why the split falls where it
-does). This file is the index; each module's own docstring/header comment
+Everything below is a stub somewhere in the repo (`netdiag.ErrNotImplemented`
+on the Go side, `std::logic_error` on the C++ side — see
+`docs/project-charter.md` Section 16 for why the split falls where it
+does). The Go side replaced the original Python layer on 2026-12-21 (charter
+Section 14, Open Decision #5); task IDs are unchanged, only the files moved. This file is the index; each module's own docstring/header comment
 has the actual design questions and hints — read those in place, this is
 just the tracker. Mapped to `docs/working-plan.md`'s weeks.
+
+Since the 2026-12 scaffold reset, every stub also carries a `Pseudocode:`
+comment block above its return/throw. It is one reasonable route, not the
+answer: the design questions above each stub are still yours to decide, and
+the pseudocode marks those spots "(your call)" or with the question number.
 
 Check items off as you go (`- [x]`).
 
@@ -53,40 +59,44 @@ Check items off as you go (`- [x]`).
   Results section: what changed, why, and what running ASan/Valgrind
   against each version showed.
 
-## Phase 3 — Python networking (target: weeks 6-7)
+## Phase 3 — Go networking (target: weeks 6-7)
 
-- [ ] **#NET-1** `python/netdiag/ping_probe.py` — `measure_ping()`.
-- [ ] **#NET-2** `python/netdiag/dns_probe.py` — `measure_dns()`.
-- [ ] **#NET-3** `python/netdiag/port_scan.py` — `scan_ports()`. Get a
-  correct sequential version working before considering concurrency (see
-  its docstring's design question 2).
+- [ ] **Go ramp-up** (untagged). Before #NET-1: the Tour of Go
+  (<https://go.dev/tour>), then small throwaway programs with `os/exec`,
+  `net.LookupHost`, `net.DialTimeout` and `encoding/json`. Learn the
+  `(result, error)` return convention before writing a probe: every probe's
+  design question 2 is about which failures are errors and which are results.
+- [ ] **#NET-1** `go/netdiag/ping.go` — `MeasurePing()`.
+- [ ] **#NET-2** `go/netdiag/dns.go` — `MeasureDNS()`.
+- [ ] **#NET-3** `go/netdiag/portscan.go` — `ScanPorts()`. Get a
+  correct sequential version working before reaching for goroutines (see
+  its comment's design question 2), and run `go test -race ./...` once you do.
 
 ## Phase 4 — Integration (target: week 8)
 
-- [ ] **#NET-4** `python/netdiag/engine_runner.py` — `run_engine()`.
+- [ ] **#NET-4** `go/netdiag/engine.go` — `RunEngine()`.
   Depends on #SYS-1/#MEM-1 (the binary needs to produce real output for
   this to be testable end-to-end) but can be written and unit-tested
-  against the fake-engine fixture in `python/tests/test_engine_runner.py`
+  against the fake-engine shell script in `go/netdiag/engine_test.go`
   before that lands.
 
 ## Phase 5 — Gemini integration (target: week 9)
 
-- [ ] **#AI-1** `python/ai_analyzer/prompt_builder.py` — `build_prompt()`
-  and the response schema (see its docstring, point (b)).
-- [ ] **#AI-2** `python/ai_analyzer/gemini_client.py` — `call_gemini()`.
+- [ ] **#AI-1** `go/analyzer/prompt.go` — `BuildPrompt()` and
+  `ResponseSchema` (see its comment, point (b)).
+- [ ] **#AI-2** `go/analyzer/gemini.go` — `CallGemini()`.
   Retry/backoff on rate limits. You will hit 429s during real testing on
   the free tier — this isn't a hypothetical.
-- [ ] **#AI-3** `python/ai_analyzer/response_parser.py` — `parse_analysis()`.
-- [ ] **#AI-T1** The assertions in `python/tests/test_prompt_builder.py`,
-  `test_gemini_client.py` and `test_response_parser.py` — scaffolded and
-  skipped, same as the netdiag tests. Two of these three are more interesting
-  than they look:
-  *`test_gemini_client.py`* is really a test of **retry/backoff logic**, not of
+- [ ] **#AI-3** `go/analyzer/parse.go` — `ParseAnalysis()`.
+- [ ] **#AI-T1** The assertions in `go/analyzer/prompt_test.go`,
+  `gemini_test.go` and `parse_test.go` — scaffolded and skipped, same as the
+  netdiag tests. Two of these three are more interesting than they look:
+  *`gemini_test.go`* is really a test of **retry/backoff logic**, not of
   Gemini — it runs entirely against a fake client and must never touch the real
   API (Section 10's own mitigation says don't re-call the API on every test
   run). It covers the two bugs hand-written backoff always has: retrying
   forever, and retrying errors that will never succeed (a 401 is not a 429).
-  *`test_response_parser.py`* is where the project meets the one input it
+  *`parse_test.go`* is where the project meets the one input it
   cannot control — a model that returns something you did not ask for. Note the
   trap called out in that file: an analysis with an empty `causes` list is
   **valid**, not malformed. A healthy machine produces exactly that, and a
@@ -97,10 +107,10 @@ Check items off as you go (`- [x]`).
 - [ ] Fill in `README.md`'s "Results / known limitations" section with
   real numbers and real ASan/Valgrind output — no placeholders in the
   version anyone else reads.
-- [ ] Confirm `python hwcheck.py` runs end-to-end on a clean checkout
-  (fresh venv + fresh `cpp/build/`).
-- [ ] Confirm both suites pass from that same clean checkout — `pytest` for the
-  Python side, and `ctest --test-dir cpp/build --output-on-failure` after a
+- [ ] Confirm `go run ./go/cmd/hwcheck` runs end-to-end on a clean checkout
+  (fresh `go mod download` + fresh `cpp/build/`).
+- [ ] Confirm both suites pass from that same clean checkout — `go test ./...`
+  for the Go side, and `ctest --test-dir cpp/build --output-on-failure` after a
   `-DBUILD_TESTING=ON` configure. Run the C++ suite twice, once with
   `-DENABLE_ASAN=ON` and once without, and note in the README if the results
   differ: given #MEM-T1's subject matter, a difference between those two runs
@@ -116,15 +126,18 @@ Check items off as you go (`- [x]`).
 ## Housekeeping (do throughout, not a separate phase)
 
 - [ ] If you add a field to `SystemSnapshot`/`SandboxBugReport` on the C++
-  side, update `python/netdiag/schema.py`'s comments to match — the two
+  side, update `go/netdiag/schema.go`'s comments to match — the two
   sides only agree on the JSON contract because someone keeps them in sync
   by hand.
-- [ ] Decide whether `ai_analyzer`'s Gemini responses get cached locally
-  during dev (`netdiag.config.CACHE_DIR` exists for this) — see
-  `gemini_client.py`'s design question 3.
+- [ ] Decide whether the analyzer's Gemini responses get cached locally
+  during dev (`netdiag.Config.CacheDir` exists for this) — see
+  `go/analyzer/gemini.go`'s design question 3.
 - [x] **Dangling cross-references to `league-ml`.** *Resolved 2026-09-10:
   the project now exists at `Projects/League-ML`, and all four references
-  point at real files (`leagueml/` is its package, `run.py` its entry point).*
+  point at real files (`leagueml/` is its package, `run.py` its entry point).
+  2026-12-21: the Python files named below were replaced by Go; the one
+  load-bearing reference (riot_client.py's `#ING-2`) now lives in
+  `go/analyzer/gemini.go`'s design question 2.*
   Four files point at a
   sibling project that does not exist in this workspace: `README.md` (line
   ~134), `hwcheck.py` (line 5), `python/ai_analyzer/gemini_client.py` (design

@@ -53,6 +53,23 @@
 namespace sysdiag {
 
 SystemSnapshot collect_system_snapshot() {
+    // Pseudocode:
+    //   SystemSnapshot s{};
+    //   /proc/cpuinfo: std::ifstream, std::getline each line;
+    //       first "model name" value -> s.cpu_model
+    //       core count: count "processor" stanzas (logical) or use "cpu cores" (physical) (q1)
+    //   cpu_load_percent (q3, pick one and comment it):
+    //       /proc/loadavg first number, OR two reads of /proc/stat's "cpu " line
+    //       ~100 ms apart: busy = total - idle - iowait, percent = 100 * d_busy / d_total
+    //   /proc/meminfo: "MemTotal:" -> mem_total_kb, "MemAvailable:" -> mem_available_kb
+    //   top_processes: std::filesystem::directory_iterator("/proc");
+    //       keep all-digit directory names; open <pid>/status;
+    //       "Name:" and "VmRSS:" lines -> ProcessMemoryEntry;
+    //       a file that vanished (process exited) -> skip it, never throw (q2)
+    //       sort by resident_kb descending, keep the top N
+    //   statvfs(".", &st): disk_total_kb = st.f_blocks * st.f_frsize / 1024,
+    //                      disk_available_kb = st.f_bavail * st.f_frsize / 1024
+    //   return s;
     throw std::logic_error(
         "collect_system_snapshot() is not implemented yet — see docs/TODO.md #SYS-1");
 }

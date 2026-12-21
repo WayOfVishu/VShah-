@@ -1,116 +1,125 @@
 # System & Network Diagnostics Toolkit
 
-A modular diagnostics CLI: a **C++ engine** reads live system/memory
-telemetry (and hosts a deliberately-instrumented memory-bug sandbox), a
-**Python layer** runs network diagnostics and orchestrates the C++ binary
-as a subprocess, and the combined telemetry is sent to the **Gemini API**
-for a plain-language summary and recommendations.
+A modular diagnostics CLI. A **C++ engine** reads live system and memory
+telemetry and hosts a deliberately instrumented memory-bug sandbox. A **Go
+layer** runs the network diagnostics, runs the C++ binary as a subprocess,
+and sends the combined telemetry to the **Gemini API** for a plain-language
+summary and recommendations.
 
-This is a solo learning project first, a portfolio piece second — see
-`docs/project-charter.md` (the original `Instructions.md`) for the full
-scope, constraints, and the reasoning behind every scoping decision.
-Status and detailed task tracking live in `docs/TODO.md` and
+C++ is the main language and the point of the project (the memory work). Go
+replaces the original Python layer as of 2026-12-21: see
+`docs/project-charter.md` Section 14, Open Decision #5.
+
+This is a solo learning project first and a portfolio piece second. See
+`docs/project-charter.md` for the full scope, constraints, and the reasoning
+behind every scoping decision. Task tracking lives in `docs/TODO.md` and
 `docs/working-plan.md`.
 
 **Working 3-4 hours/week?** [`WEEKLY_PLAN.md`](WEEKLY_PLAN.md) breaks the
-whole project into session-sized steps at that pace — start there.
+whole project into session-sized steps at that pace. Start there.
 
-**Status: 🚧 in progress.** Repo scaffolding + the fully-built "trivial
-plumbing" and "beyond current skill baseline" pieces are done (see
-`docs/project-charter.md` Section 18); the core C++ memory-management and
-networking modules are the current open work.
+**Status: 🚧 in progress.** Repo scaffolding, plus the fully built "trivial
+plumbing" and "beyond current skill baseline" pieces, are done (see
+`docs/project-charter.md` Section 16). The C++ memory-management core and the
+Go networking modules are the open work.
 
 ## Architecture
 
 ```
-                 ┌──────────────────────────────┐
+                 ┌───────────────────────────────┐
                  │  C++ Engine (libsysdiag)      │
                  │  /proc reads -> SystemSnapshot│
                  │  MemorySandbox (raw ptr demos)│
-                 │  -> JSON on stdout             │
-                 └───────────────┬────────────────┘
-                                 │ subprocess (engine_runner.py)
-                 ┌───────────────▼────────────────┐
-                 │  Python Orchestrator (netdiag)  │
-                 │  ping / DNS / port-scan probes  │
-                 │  merge -> one telemetry payload │
-                 └───────────────┬────────────────┘
+                 │  -> JSON on stdout            │
+                 └───────────────┬───────────────┘
+                                 │ subprocess (go/netdiag/engine.go)
+                 ┌───────────────▼───────────────┐
+                 │  Go orchestrator (netdiag)    │
+                 │  ping / DNS / port-scan probes│
+                 │  merge -> one telemetry map   │
+                 └───────────────┬───────────────┘
                                  │
-                 ┌───────────────▼────────────────┐
-                 │  Gemini Analyzer (ai_analyzer)   │
-                 │  structured prompt -> API call   │
-                 │  -> summary / causes / fixes      │
-                 └───────────────┬────────────────┘
+                 ┌───────────────▼───────────────┐
+                 │  Gemini analyzer (analyzer)   │
+                 │  structured prompt -> API call│
+                 │  -> summary / causes / fixes  │
+                 └───────────────┬───────────────┘
                                  │
-                          cli/main.py (CLI report)
+                       go/cmd/hwcheck (CLI report)
 ```
 
 ## Repo layout
 
 ```
-hardware-check/
-├── hwcheck.py              # repo-root entry point
-├── cpp/                    # C++20, CMake — the memory-management learning core
+Hardware-Check/
+├── go.mod                  # Go module "hwcheck"
+├── cpp/                    # C++20, CMake: the memory-management learning core
 │   ├── CMakeLists.txt
 │   ├── include/sysdiag/
-│   └── src/
-├── python/
-│   ├── netdiag/            # config, JSON schema/merge, report writer (built);
-│   │                       # ping/dns/port-scan probes + engine_runner (#TODO)
-│   ├── ai_analyzer/        # Gemini client, prompt builder, response parser (#TODO)
-│   ├── cli/                # argparse entry point (built)
-│   └── tests/
+│   ├── src/
+│   └── tests/              # GoogleTest
+├── go/
+│   ├── cmd/hwcheck/        # CLI entry point (built)
+│   ├── netdiag/            # config, JSON contract, report writer (built);
+│   │                       # ping/dns/port-scan probes + engine runner (#TODO)
+│   └── analyzer/           # Gemini client (built); prompt, call, parse (#TODO)
 ├── data/
-│   ├── reports/            # gitignored — exported reports
-│   └── cache/              # gitignored — for a Gemini response cache, if you add one (#AI-2)
+│   ├── reports/            # gitignored: exported reports
+│   └── cache/              # gitignored: for a Gemini response cache, if you add one (#AI-2)
 └── docs/
-    ├── project-charter.md  # full spec — mirror of Instructions.md
+    ├── project-charter.md  # full spec
     ├── working-plan.md     # 12-week schedule
     └── TODO.md             # detailed, checkable task list
 ```
 
+Go tests live next to the code they test (`*_test.go`), per Go convention.
+
 ## Setup
 
-**C++ side (build inside WSL2 — see `docs/project-charter.md` Section 5
-for why this project targets Linux even on a Windows dev machine):**
+Everything builds and runs inside **WSL2**. The C++ engine reads `/proc`, and
+the ping probe uses Linux `ping` flags. See `docs/project-charter.md`
+Section 14, Open Decision #2.
+
+**C++ side:**
 
 ```bash
 cmake -S cpp -B cpp/build -DCMAKE_BUILD_TYPE=Debug
 cmake --build cpp/build
 ```
 
-**Python side:**
+**Go side** (Go 1.24+; install from <https://go.dev/dl/>, because Ubuntu
+22.04's apt `golang-go` is too old):
 
 ```bash
-# venvs live together under "Virtual Environments/", per repo convention
-cd "../../Virtual Environments"
-py -m venv hardware && ./hardware/Scripts/python.exe -m pip install -r Requirements/hardware.txt
-cd ../Projects/Hardware-Check
-cp .env.example .env       # fill in a free Gemini API key + engine path
+go mod tidy                # first time only: fetches google.golang.org/genai, writes go.sum
+cp .env.example .env       # fill in a free Gemini API key
+go test ./...              # plumbing tests run; stub tests are skipped
 ```
-
-(Inside WSL2 the same requirements file works with `python3 -m venv` and
-`bin/` in place of `Scripts/` — it's the C++ side that needs Linux, not the
-Python side.)
 
 ## Running
 
+From `Projects/Hardware-Check`:
+
 ```bash
-python hwcheck.py                          # full pass: telemetry + Gemini analysis
-python hwcheck.py --raw                     # also print raw merged telemetry JSON
-python hwcheck.py --no-ai                   # skip the Gemini call (dev/rate-limit friendly)
-python hwcheck.py --export json             # write a report under data/reports/
-python hwcheck.py --memory-demo leak        # opt into one C++ memory-bug demo
+go run ./go/cmd/hwcheck                        # full pass: telemetry + Gemini analysis
+go run ./go/cmd/hwcheck --raw                  # also print raw merged telemetry JSON
+go run ./go/cmd/hwcheck --no-ai                # skip the Gemini call (dev/rate-limit friendly)
+go run ./go/cmd/hwcheck --export json          # write a report under data/reports/
+go run ./go/cmd/hwcheck --memory-demo leak     # opt into one C++ memory-bug demo
 ```
 
-Every module this calls that's still a `docs/TODO.md` stub raises
-`NotImplementedError` with a pointer to the relevant task ID — that's
-expected until each phase lands, not a bug in the scaffolding.
+Or `go build -o hwcheck ./go/cmd/hwcheck` once, then `./hwcheck --raw`.
+
+Every function still stubbed in `docs/TODO.md` returns
+`netdiag.ErrNotImplemented` with its task ID. hwcheck prints
+`Not implemented yet: ...` and exits 1. That's expected until each phase
+lands, not a bug in the scaffolding. Each stub has a `Pseudocode:` comment
+block under its design questions, so you can start from an outline.
 
 ## Memory-safety verification
 
-Both tools, not just one (they catch different bug classes and
-occasionally disagree, which is itself instructive):
+Use both tools, not just one. They catch different bug classes and sometimes
+disagree, which is itself instructive:
 
 ```bash
 cmake -S cpp -B cpp/build -DCMAKE_BUILD_TYPE=Debug -DENABLE_ASAN=ON
@@ -122,7 +131,7 @@ valgrind --leak-check=full ./cpp/build/sysdiag_engine --memory-demo=all
 
 ## Scope
 
-- **In scope (v1):** CLI diagnostics — CPU/memory/disk telemetry, the raw-
+- **In scope (v1):** CLI diagnostics: CPU/memory/disk telemetry, the raw-
   pointer memory sandbox (later refactored to smart pointers), ping/DNS/
   port-scan network checks, Gemini-generated summary.
 - **Explicitly out of scope (v1):** desktop GUI (Phase 7+), full cross-
@@ -138,4 +147,4 @@ See `docs/project-charter.md` Section 3 for the full list and reasoning.
      or placeholder claims in the final version — same rule as
      Projects/League-ML/README.md. -->
 
-_Not yet available — see `docs/TODO.md` for current progress._
+_Not yet available. See `docs/TODO.md` for current progress._

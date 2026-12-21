@@ -14,7 +14,7 @@
 //
 // --memory-demo is opt-in, not part of the default pass, on purpose — see
 // memory_sandbox.hpp's design question #2. Two of the four demos are
-// undefined behavior by design; you don't want those on the path netdiag.py
+// undefined behavior by design; you don't want those on the path hwcheck (Go)
 // invokes for an ordinary diagnostic run.
 
 #include <iostream>
@@ -77,7 +77,7 @@ int main(int argc, char** argv) {
         sysdiag::emit_report(report);
         return 0;
     } catch (const std::exception& e) {
-        // Deliberately stderr, not stdout — engine_runner.py on the Python
+        // Deliberately stderr, not stdout — go/netdiag/engine.go on the Go
         // side reads stdout as JSON-or-nothing (project-charter.md Section 6
         // Reliability requirement: one bad reading shouldn't take down the
         // whole tool, but it does need to be visible to whoever's debugging).
