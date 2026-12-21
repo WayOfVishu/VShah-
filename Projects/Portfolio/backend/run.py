@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Entry point — mirrors hwcheck.py's role in the diagnostics project.
+"""Entry point — mirrors Stocks' run.py.
 
     py run.py                    API only, reload on, for use with the Vite dev server
     py run.py --serve-static     one process serving API + built frontend

@@ -3,7 +3,7 @@ Configuration for the Jira sync tool — reads credentials and site details out
 of the environment.
 
 This module is **built for you**, on the same principle as
-Hardware-Check's `python/netdiag/config.py`: pulling values out of `os.environ`
+Hardware-Check's `go/netdiag/config.go`: pulling values out of the environment
 is mechanical, and there is no REST concept hiding in it. The learning is in
 `client.py`. Read this once so you know what is available, then move on.
 
@@ -26,7 +26,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-# Module-level, matching netdiag/config.py. Without this, os.environ.get()
+# Module-level, at import. Without this, os.environ.get()
 # below only sees variables already exported into the shell — the .env file
 # would sit there being ignored, which looks identical to a wrong token.
 load_dotenv()
@@ -80,7 +80,7 @@ def require(name: str) -> str:
 
     Called at use time rather than import time so this module (and the tests)
     can be imported with no `.env` present — same reason
-    netdiag.config.require_gemini_key() works the way it does.
+    Hardware-Check's Config.RequireGeminiKey() works the way it does.
     """
     value = globals().get(name, "")
     if not value:

@@ -19,7 +19,7 @@ Do these in order. Each one is usable before the next exists:
 
 You have now met this exact problem three times in this repo:
 
-  - `Hardware-Check/python/ai_analyzer/gemini_client.py` (#AI-2) — retry and
+  - `Hardware-Check/go/analyzer/gemini.go` (#AI-2) — retry and
     backoff against Gemini's free-tier 429s
   - `league-ml/src/ingestion/riot_client.py` (#ING-2) — the same, against the
     Riot API, referenced by that file but not yet written

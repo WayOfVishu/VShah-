@@ -127,7 +127,7 @@ Not by difficulty — by how much each one de-risks the next.
 
 | where | API | status |
 |---|---|---|
-| `Hardware-Check/python/ai_analyzer/gemini_client.py` `#AI-2` | Gemini | open |
+| `Hardware-Check/go/analyzer/gemini.go` `#AI-2` | Gemini | open |
 | `Projects/League-ML/leagueml/ingestion/riot_client.py` `#ING-2` | Riot | open (scaffolded 2026-09-10) |
 | `Tools/Jira-Sync/jira_sync/client.py` `#JIRA-4` | Jira | open |
 

@@ -29,7 +29,7 @@ Get an API token from
 
 Same mechanism as everywhere else in this repo — Hardware-Check hides
 `GEMINI_API_KEY` in a `.env`, Stocks does the same. `config.py` calls
-`load_dotenv()` at import, exactly like `netdiag/config.py`.
+`load_dotenv()` at import (Hardware-Check's Go `config.go` does the same job with a tiny `.env` reader).
 
 `.env` is covered by the repo-wide rule. Check it with the **exit code**, not
 the output:

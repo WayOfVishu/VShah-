@@ -4,7 +4,7 @@ One row per Jira task. Everything below is already written down somewhere in
 the repo; this file is the flat index so you can work through it creating
 issues without hopping between four documents.
 
-**87 tasks: 6 setup, 20 Hardware-Check, 23 Stocks, 27 League-ML, 11 jira-sync.**
+**88 tasks: 6 setup, 21 Hardware-Check, 23 Stocks, 27 League-ML, 11 jira-sync.**
 
 Source of truth stays in each project's own `docs/TODO.md` — that is where the
 design questions, hints and reasoning live, and none of it is duplicated here.
@@ -56,7 +56,7 @@ and `JIRA_API_TOKEN` is blank waiting for `#SETUP-2`.
 
 Deliberately the same mechanism as the rest of the repo — Hardware-Check hides
 `GEMINI_API_KEY` in a `.env`, Stocks does the same, and `config.py` calls
-`load_dotenv()` at import like `netdiag/config.py` does. A second credential
+`load_dotenv()` at import (Hardware-Check's Go `config.go` reads `.env` the same way). A second credential
 format for one tool would be a small thing to have to remember forever.
 
 Verify the ignore rule with the **exit code**, not the output:
@@ -75,17 +75,19 @@ value today, so multiple projects also means changing the tool.
 
 ---
 
-## Hardware-Check — 20 tasks
+## Hardware-Check — 21 tasks
 
 `Projects/Hardware-Check/docs/TODO.md`. Weeks are from `docs/working-plan.md`.
+C++ engine + Go layer; Go replaced Python on 2026-12-21 (charter §14, Open
+Decision #5). Task IDs are unchanged.
 
 ### Epic: HW Phase 1 — C++ core (weeks 3-4)
 
 | tag | summary | where | depends on |
 |---|---|---|---|
-| `#SYS-1` | Implement `collect_system_snapshot()` — /proc + statvfs telemetry | TODO.md:14 | — |
-| `#MEM-1` | Implement the four `MemorySandbox` demos with raw pointers | TODO.md:19 | — |
-| `#MEM-T1` | Write the GoogleTest assertions for the sandbox and system info | TODO.md:25 | alongside `#SYS-1`/`#MEM-1` |
+| `#SYS-1` | Implement `collect_system_snapshot()` — /proc + statvfs telemetry | TODO.md:15 | — |
+| `#MEM-1` | Implement the four `MemorySandbox` demos with raw pointers | TODO.md:20 | — |
+| `#MEM-T1` | Write the GoogleTest assertions for the sandbox and system info | TODO.md:26 | alongside `#SYS-1`/`#MEM-1` |
 
 `#MEM-1` is the project's stated primary objective — budget real time, and run
 ASan and Valgrind continuously rather than once at the end. `#MEM-T1` is what
@@ -96,37 +98,38 @@ not after.
 
 | tag | summary | where | depends on |
 |---|---|---|---|
-| `#MEM-2` | Refactor the sandbox to `unique_ptr`/`shared_ptr`, keeping the raw version | TODO.md:44 | `#MEM-1` |
-| `#MEM-3` | Write the before/after refactor comparison in the README | TODO.md:52 | `#MEM-2` |
+| `#MEM-2` | Refactor the sandbox to `unique_ptr`/`shared_ptr`, keeping the raw version | TODO.md:45 | `#MEM-1` |
+| `#MEM-3` | Write the before/after refactor comparison in the README | TODO.md:53 | `#MEM-2` |
 
 `#MEM-2` requires keeping the raw-pointer version around — a branch or a second
 file. `#MEM-3` needs an actual "before" to diff against, so do not delete it.
 
-### Epic: HW Phase 3 — Python networking (weeks 6-7)
+### Epic: HW Phase 3 — Go networking (weeks 6-7)
 
 | tag | summary | where | depends on |
 |---|---|---|---|
-| `#NET-1` | Implement `measure_ping()` | TODO.md:58 | — |
-| `#NET-2` | Implement `measure_dns()` | TODO.md:59 | — |
-| `#NET-3` | Implement `scan_ports()` — sequential first, concurrency after | TODO.md:60 | — |
+| *(untagged)* | Go ramp-up: Tour of Go + throwaway `os/exec`/`net`/`encoding/json` programs | TODO.md:59 | — |
+| `#NET-1` | Implement `MeasurePing()` (`go/netdiag/ping.go`) | TODO.md:64 | Go ramp-up |
+| `#NET-2` | Implement `MeasureDNS()` (`go/netdiag/dns.go`) | TODO.md:65 | Go ramp-up |
+| `#NET-3` | Implement `ScanPorts()` — sequential first, goroutines after | TODO.md:66 | Go ramp-up |
 
 ### Epic: HW Phase 4 — Integration (week 8)
 
 | tag | summary | where | depends on |
 |---|---|---|---|
-| `#NET-4` | Implement `run_engine()` — subprocess the C++ binary, parse its JSON | TODO.md:66 | `#SYS-1`, `#MEM-1` |
+| `#NET-4` | Implement `RunEngine()` — run the C++ binary, parse its JSON | TODO.md:72 | `#SYS-1`, `#MEM-1` |
 
-Testable against the fake-engine fixture before the real binary works, so it
-can start earlier than the dependency suggests.
+Testable against the fake-engine shell script before the real binary works, so
+it can start earlier than the dependency suggests.
 
 ### Epic: HW Phase 5 — Gemini integration (week 9)
 
 | tag | summary | where | depends on |
 |---|---|---|---|
-| `#AI-1` | Build the prompt and define the response schema | TODO.md:74 | — |
-| `#AI-2` | Implement `call_gemini()` with retry/backoff on 429 | TODO.md:76 | `#AI-1` |
-| `#AI-3` | Implement `parse_analysis()` | TODO.md:79 | `#AI-1` |
-| `#AI-T1` | Write the assertions for the three `ai_analyzer` test files | TODO.md:80 | `#AI-1`–`#AI-3` |
+| `#AI-1` | Build the prompt and define `ResponseSchema` | TODO.md:80 | — |
+| `#AI-2` | Implement `CallGemini()` with retry/backoff on 429 | TODO.md:82 | `#AI-1` |
+| `#AI-3` | Implement `ParseAnalysis()` | TODO.md:85 | `#AI-1` |
+| `#AI-T1` | Write the assertions for the three `go/analyzer` test files | TODO.md:86 | `#AI-1`–`#AI-3` |
 
 `#AI-2` is the same problem as `#JIRA-4`. Whichever you write second, compare
 them — see the through-line note in `Tools/Jira-Sync/docs/TODO.md`.
@@ -135,16 +138,16 @@ them — see the through-line note in `Tools/Jira-Sync/docs/TODO.md`.
 
 | tag | summary | where |
 |---|---|---|
-| *(untagged)* | Fill in the README's Results / known-limitations with real numbers | TODO.md:97 |
-| *(untagged)* | Confirm `hwcheck.py` runs end-to-end on a clean checkout | TODO.md:100 |
-| *(untagged)* | Confirm both suites pass clean — pytest, and ctest with and without ASan | TODO.md:102 |
-| *(untagged)* | Re-read charter §13 acceptance criteria and check each off honestly | TODO.md:108 |
+| *(untagged)* | Fill in the README's Results / known-limitations with real numbers | TODO.md:102 |
+| *(untagged)* | Confirm `go run ./go/cmd/hwcheck` runs end-to-end on a clean checkout | TODO.md:105 |
+| *(untagged)* | Confirm both suites pass clean — `go test`, and ctest with and without ASan | TODO.md:107 |
+| *(untagged)* | Re-read charter §13 acceptance criteria and check each off honestly | TODO.md:113 |
 
 ### Epic: HW Phase 7 — Desktop GUI (later, not optional)
 
 | tag | summary | where |
 |---|---|---|
-| *(untagged)* | Scaffold and build the desktop GUI — revisit after Phases 1-6 | TODO.md:113 |
+| *(untagged)* | Scaffold and build the desktop GUI — revisit after Phases 1-6 | TODO.md:118 |
 
 Charter §14 Open Decision 1: confirmed as a real end goal, deferred past the
 12-week window. Qt 6 is the default if you want to lock the framework early.
@@ -155,8 +158,8 @@ it — not breaking down further today.
 
 | tag | summary | where |
 |---|---|---|
-| *(untagged)* | Keep `schema.py`'s comments in sync when C++ struct fields change | TODO.md:118 |
-| *(untagged)* | Decide whether Gemini responses get cached locally during dev | TODO.md:122 |
+| *(untagged)* | Keep `go/netdiag/schema.go`'s comments in sync when C++ struct fields change | TODO.md:123 |
+| *(untagged)* | Decide whether Gemini responses get cached locally during dev | TODO.md:127 |
 
 The dangling `league-ml` cross-references item is **done** (2026-09-10): the
 project now exists at `Projects/League-ML`, and the references point at real
@@ -394,12 +397,12 @@ Everything else follows the phases as written.
 
 ## Counting note
 
-81 of these 87 exist in a source TODO and are reproduced here; the 6
+82 of these 88 exist in a source TODO and are reproduced here; the 6
 `#SETUP-*` rows exist only in this file. If you want them tracked in the same place
 as the rest, they belong in `Tools/Jira-Sync/docs/TODO.md` — but they are
 one-time account setup rather than code, so leaving them here is defensible.
 
-**15 of the 81 existing items are untagged** — 7 in Hardware-Check, 8 in
+**16 of the 82 existing items are untagged** — 8 in Hardware-Check, 8 in
 Stocks, 0 in League-ML, 0 in jira-sync. They cannot be matched idempotently by `#JIRA-8`, so
 either give them tags in the source TODO before syncing, or accept that those
 issues get created once by hand and are never reconciled. Tagging them is maybe
