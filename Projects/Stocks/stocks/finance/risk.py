@@ -10,6 +10,8 @@ history and treat each observation as equally likely). The time-series form is
 what the feature pipeline actually calls; the scenario form is here because it
 is the one the textbook derives, and having both makes the relationship
 between them checkable.
+
+SCAFFOLD: every body below is pseudocode for you to implement.
 """
 
 from __future__ import annotations
@@ -42,17 +44,19 @@ NORMAL_5PCT_QUANTILE = 1.645
 
 def scenario_expected_return(probabilities: np.ndarray, returns: np.ndarray) -> float:
     """Chapter 5, F3: E(r) = sum p(s) * r(s)."""
-    p, r = np.asarray(probabilities, float), np.asarray(returns, float)
-    if not np.isclose(p.sum(), 1.0):
-        raise ValueError(f"probabilities must sum to 1, got {p.sum():.6f}")
-    return float(p @ r)
+    # Pseudocode:
+    #   convert both inputs to float arrays
+    #   if probabilities don't sum to 1 (within float tolerance): raise ValueError
+    #   return the dot product of probabilities and returns
+    raise NotImplementedError("scenario_expected_return")
 
 
 def scenario_variance(probabilities: np.ndarray, returns: np.ndarray) -> float:
     """Chapter 5, F3: Var(r) = sum p(s) * (r(s) - E(r))^2."""
-    p, r = np.asarray(probabilities, float), np.asarray(returns, float)
-    mu = scenario_expected_return(p, r)
-    return float(p @ (r - mu) ** 2)
+    # Pseudocode:
+    #   mu = scenario_expected_return(probabilities, returns)
+    #   return sum over scenarios of p * (r - mu)^2
+    raise NotImplementedError("scenario_variance")
 
 
 def volatility(returns: pd.Series, ddof: int = 1) -> float:
@@ -64,7 +68,9 @@ def volatility(returns: pd.Series, ddof: int = 1) -> float:
     years of daily bars) the difference is immaterial; at n = 42 (two months)
     it is not, and this function is called on both.
     """
-    return float(returns.dropna().std(ddof=ddof))
+    # Pseudocode:
+    #   drop NaNs, return the standard deviation with the given ddof
+    raise NotImplementedError("volatility")
 
 
 def annualized_volatility(returns: pd.Series, periods_per_year: int = TRADING_DAYS_PER_YEAR) -> float:
@@ -77,7 +83,9 @@ def annualized_volatility(returns: pd.Series, periods_per_year: int = TRADING_DA
     the universal convention anyway, and the bias is consistent across every
     ticker, so it does not distort cross-sectional comparisons.
     """
-    return volatility(returns) * np.sqrt(periods_per_year)
+    # Pseudocode:
+    #   return volatility(returns) * sqrt(periods_per_year)
+    raise NotImplementedError("annualized_volatility")
 
 
 def sharpe_ratio(
@@ -98,16 +106,13 @@ def sharpe_ratio(
     names, treat Sharpe as a feature, not as a verdict -- Chapter 8's
     information ratio in `index_model.py` is the better single-name measure.
     """
-    r = returns.dropna()
-    if r.empty:
-        return float("nan")
-
-    rf_per_period = (1.0 + risk_free_rate) ** (1.0 / periods_per_year) - 1.0
-    excess = r - rf_per_period
-    sd = excess.std(ddof=1)
-    if sd == 0 or np.isnan(sd):
-        return float("nan")
-    return float(excess.mean() / sd * np.sqrt(periods_per_year))
+    # Pseudocode:
+    #   drop NaNs; if empty: return NaN
+    #   de-annualize the risk-free rate: rf_per_period = (1 + rf)^(1/periods) - 1
+    #   excess = returns - rf_per_period
+    #   sd = sample std of excess; if sd is 0 or NaN: return NaN
+    #   return mean(excess) / sd * sqrt(periods_per_year)
+    raise NotImplementedError("sharpe_ratio")
 
 
 def value_at_risk_normal(returns: pd.Series, quantile: float = NORMAL_1PCT_QUANTILE) -> float:
@@ -118,10 +123,10 @@ def value_at_risk_normal(returns: pd.Series, quantile: float = NORMAL_1PCT_QUANT
     gap between them is a direct read on how fat the left tail is, and for most
     single equities the normal figure is materially too optimistic.
     """
-    r = returns.dropna()
-    if r.empty:
-        return float("nan")
-    return float(r.mean() - quantile * r.std(ddof=1))
+    # Pseudocode:
+    #   drop NaNs; if empty: return NaN
+    #   return mean - quantile * sample std
+    raise NotImplementedError("value_at_risk_normal")
 
 
 def value_at_risk_historical(returns: pd.Series, level: float = 0.01) -> float:
@@ -132,10 +137,10 @@ def value_at_risk_historical(returns: pd.Series, level: float = 0.01) -> float:
     distributional assumption, at the cost of being unable to say anything
     about a loss larger than the worst one in the sample.
     """
-    r = returns.dropna()
-    if r.empty:
-        return float("nan")
-    return float(np.quantile(r, level))
+    # Pseudocode:
+    #   drop NaNs; if empty: return NaN
+    #   return the `level` quantile of the returns (e.g. the 1st percentile)
+    raise NotImplementedError("value_at_risk_historical")
 
 
 def expected_shortfall(returns: pd.Series, level: float = 0.01) -> float:
@@ -146,12 +151,12 @@ def expected_shortfall(returns: pd.Series, level: float = 0.01) -> float:
     nothing about how far past it things go. Two stocks can share a VaR and
     have very different expected shortfalls.
     """
-    r = returns.dropna()
-    if r.empty:
-        return float("nan")
-    cutoff = np.quantile(r, level)
-    tail = r[r <= cutoff]
-    return float(tail.mean()) if len(tail) else float(cutoff)
+    # Pseudocode:
+    #   drop NaNs; if empty: return NaN
+    #   cutoff = the `level` quantile
+    #   tail = returns at or below cutoff
+    #   return mean of tail (or cutoff itself if the tail is somehow empty)
+    raise NotImplementedError("expected_shortfall")
 
 
 def max_drawdown(prices: pd.Series) -> float:
@@ -162,11 +167,12 @@ def max_drawdown(prices: pd.Series) -> float:
     and the other collapses 60% in the middle. That distinction is exactly what
     a 30-day forecast cares about.
     """
-    p = prices.dropna()
-    if p.empty:
-        return float("nan")
-    running_peak = p.cummax()
-    return float((p / running_peak - 1.0).min())
+    # Pseudocode:
+    #   drop NaNs; if empty: return NaN
+    #   running_peak = highest price seen so far at each point (cumulative max)
+    #   drawdown at each point = price / running_peak - 1
+    #   return the minimum drawdown (most negative)
+    raise NotImplementedError("max_drawdown")
 
 
 def skewness(returns: pd.Series) -> float:
@@ -176,8 +182,10 @@ def skewness(returns: pd.Series) -> float:
     longer: occasional large losses against frequent small gains. Any symmetric
     risk measure understates the danger of a negatively skewed series.
     """
-    r = returns.dropna()
-    return float(((r - r.mean()) ** 3).mean() / r.std(ddof=0) ** 3) if len(r) > 2 else float("nan")
+    # Pseudocode:
+    #   drop NaNs; need more than 2 points, else return NaN
+    #   return mean of (r - mean)^3 divided by (population std)^3   [ddof=0]
+    raise NotImplementedError("skewness")
 
 
 def excess_kurtosis(returns: pd.Series) -> float:
@@ -187,5 +195,7 @@ def excess_kurtosis(returns: pd.Series) -> float:
     returns typically land between 3 and 10, which is the quantitative reason
     `value_at_risk_normal` should not be trusted on its own.
     """
-    r = returns.dropna()
-    return float(((r - r.mean()) ** 4).mean() / r.std(ddof=0) ** 4 - 3.0) if len(r) > 3 else float("nan")
+    # Pseudocode:
+    #   drop NaNs; need more than 3 points, else return NaN
+    #   return mean of (r - mean)^4 / (population std)^4, minus 3
+    raise NotImplementedError("excess_kurtosis")

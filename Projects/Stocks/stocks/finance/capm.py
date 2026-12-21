@@ -36,9 +36,7 @@ returns estimates the premium with a standard error several times the premium
 itself, and the unshrunk estimate comes out negative often enough to invert the
 SML -- which scores every high-beta name backwards.
 
-Nothing here is estimated from data. These are the accounting identities of
-the model; `index_model.fit_scl` supplies the beta they consume, and
-`event_study.py` (Chapter 11) reuses the same line to define abnormal returns.
+SCAFFOLD: every body below is pseudocode for you to implement.
 """
 
 from __future__ import annotations
@@ -77,9 +75,10 @@ def beta_from_covariance(covariance: float, market_variance: float) -> float:
     for the case where you have a covariance matrix rather than two series, and
     to make the identity checkable.
     """
-    if market_variance <= 0:
-        return float("nan")
-    return covariance / market_variance
+    # Pseudocode:
+    #   if market_variance <= 0: return NaN
+    #   return covariance / market_variance
+    raise NotImplementedError("beta_from_covariance")
 
 
 def sml_expected_return(
@@ -102,7 +101,8 @@ def sml_expected_return(
     market return here instead is the mistake this parameter name exists to
     prevent -- it produces a plausible number that is wrong by r_f.
     """
-    return risk_free_rate + beta * market_risk_premium
+    # Pseudocode: risk_free_rate + beta * market_risk_premium
+    raise NotImplementedError("sml_expected_return")
 
 
 def sml_alpha(
@@ -124,7 +124,8 @@ def sml_alpha(
     one-month risk-free rate is the error that makes this function produce
     confident nonsense, and it cannot be detected from the inputs.
     """
-    return forecast_return - sml_expected_return(beta, risk_free_rate, market_risk_premium)
+    # Pseudocode: forecast_return - sml_expected_return(beta, rf, mrp)
+    raise NotImplementedError("sml_alpha")
 
 
 def zero_beta_expected_return(
@@ -146,7 +147,8 @@ def zero_beta_expected_return(
     here shows systematically negative alpha on high-beta names, this is the
     first thing to check before concluding the model found something.
     """
-    return zero_beta_return + beta * (market_return - zero_beta_return)
+    # Pseudocode: zero_beta_return + beta * (market_return - zero_beta_return)
+    raise NotImplementedError("zero_beta_expected_return")
 
 
 def required_return(
@@ -163,7 +165,8 @@ def required_return(
     because code that computes a hurdle rate should read as computing a hurdle
     rate.
     """
-    return sml_expected_return(beta, risk_free_rate, market_risk_premium)
+    # Pseudocode: delegate to sml_expected_return
+    raise NotImplementedError("required_return")
 
 
 def fair_profit(
@@ -176,10 +179,11 @@ def fair_profit(
 
     Example 9.1's regulated-utility calculation. Not used by the forecasting
     pipeline -- there is no invested-capital figure in any of the datasets --
-    but it is one of the four industry applications the chapter names, it is
-    two lines, and the worked example pins it.
+    but it is one of the four industry applications the chapter names, and
+    the worked example pins it.
     """
-    return invested_capital * required_return(beta, risk_free_rate, market_risk_premium)
+    # Pseudocode: invested_capital * required_return(beta, rf, mrp)
+    raise NotImplementedError("fair_profit")
 
 
 @dataclass(frozen=True, slots=True)
@@ -202,7 +206,8 @@ class SMLVerdict:
     @property
     def is_underpriced(self) -> bool:
         """Positive alpha: plots above the SML."""
-        return self.alpha > 0
+        # Pseudocode: alpha > 0
+        raise NotImplementedError("SMLVerdict.is_underpriced")
 
     @property
     def verdict(self) -> str:
@@ -214,24 +219,21 @@ class SMLVerdict:
         the honest label, and it keeps the frontend from rendering noise as a
         recommendation.
         """
-        if not np.isfinite(self.alpha):
-            return "unknown"
-        if self.alpha > 0.01:
-            return "underpriced"
-        if self.alpha < -0.01:
-            return "overpriced"
-        return "fairly_priced"
+        # Pseudocode:
+        #   if alpha is not finite: "unknown"
+        #   if alpha > +1%: "underpriced"
+        #   if alpha < -1%: "overpriced"
+        #   otherwise: "fairly_priced"
+        raise NotImplementedError("SMLVerdict.verdict")
 
     @property
     def note(self) -> str:
-        if not np.isfinite(self.alpha):
-            return "Beta could not be estimated, so no SML comparison is available."
-        return (
-            f"Beta {self.beta:.2f} entitles this stock to {self.fair_return:.2%} a year "
-            f"(risk-free {self.risk_free_rate:.2%} plus {self.beta:.2f} x "
-            f"{self.market_risk_premium:.2%}). The forecast is {self.forecast_return:.2%}, "
-            f"an alpha of {self.alpha:+.2%}."
-        )
+        # Pseudocode:
+        #   if alpha is not finite: "Beta could not be estimated, so no SML
+        #       comparison is available."
+        #   else one sentence: "Beta X entitles this stock to FAIR% a year
+        #       (risk-free RF% plus X x MRP%). The forecast is F%, an alpha of A%."
+        raise NotImplementedError("SMLVerdict.note")
 
 
 def evaluate_against_sml(
@@ -252,15 +254,10 @@ def evaluate_against_sml(
     log return, so the caller converts; see `/api/predict`, which does the
     `np.expm1(expected * 252 / horizon)` step before calling here.
     """
-    fair = sml_expected_return(beta, risk_free_rate, market_risk_premium)
-    return SMLVerdict(
-        forecast_return=forecast_return,
-        fair_return=fair,
-        alpha=forecast_return - fair,
-        beta=beta,
-        risk_free_rate=risk_free_rate,
-        market_risk_premium=market_risk_premium,
-    )
+    # Pseudocode:
+    #   fair = sml_expected_return(beta, rf, mrp)
+    #   return SMLVerdict(forecast, fair, forecast - fair, beta, rf, mrp)
+    raise NotImplementedError("evaluate_against_sml")
 
 
 # Shrinkage half-weight, in trading days. At a sample of exactly this length
@@ -275,13 +272,6 @@ MRP_SHRINKAGE_DAYS = 1260
 # market portfolio at all -- which is LO1's argument running backwards. The
 # premium is an *expectation*; a catastrophic realised year (2008 came in near
 # -40%) is evidence about the sample, not about the forward premium.
-#
-# Shrinkage alone does not guarantee positivity. At one year of data the sample
-# carries ~17% weight, so a realised premium below about -40% still drags the
-# blend under zero -- and 2008 was close enough to that to matter. Without the
-# floor the SML would slope downward for those rows, scoring every high-beta
-# name as entitled to *less* return than a low-beta one, which is not a bearish
-# reading but an inverted model.
 MRP_FLOOR = 0.01
 
 
@@ -297,49 +287,30 @@ def realised_market_risk_premium(
 
     Uses the arithmetic mean, not the geometric: Chapter 5 is explicit that the
     arithmetic mean is the right estimator for a *forward* expectation, and the
-    SML is a statement about expected returns. The geometric mean answers a
-    different question -- what the index actually delivered -- and would bias
-    the premium down by roughly half the variance.
+    SML is a statement about expected returns.
 
-    **Why the raw sample mean is not usable on its own, and the shrinkage is
-    not decoration.** An equity index has annualised volatility around 18%, so
-    one year of daily returns estimates its mean with a standard error of about
-    18 percentage points. The quantity being estimated is around 5%. The
-    estimator's noise is therefore roughly three times the signal, and the
-    estimate routinely comes out *negative* -- which is not a bear-market
-    reading, it is the CAPM's central premise inverted, and it makes the SML
-    slope the wrong way. Every alpha computed from it then flips sign for
-    high-beta names.
-
-    So the sample mean is blended toward `prior` with weight n / (n + 1260):
+    **Why the raw sample mean is not usable on its own.** An equity index has
+    annualised volatility around 18%, so one year of daily returns estimates
+    its mean with a standard error of about 18 percentage points. The quantity
+    being estimated is around 5%. The estimate routinely comes out *negative*,
+    which inverts the SML. So the sample mean is blended toward `prior` with
+    weight n / (n + 1260):
 
         252 days  ->  17% sample, 83% prior
         1260 days ->  50/50
         2520 days ->  67% sample
 
-    which lets a genuinely sustained regime move the estimate while leaving a
-    single noisy year almost untouched.
-
-    The result is then floored at `MRP_FLOOR`. Shrinkage narrows the sign
-    problem but does not close it -- at one year of data a realised premium
-    below roughly -40% still drags the blend negative, and 2008 was close
-    enough to that to matter. The floor is theory, not tidying: a negative
-    *expected* premium would mean nobody holds the market portfolio, which
-    contradicts the equilibrium the whole chapter is built on.
+    The result is then floored at `MRP_FLOOR` (a negative *expected* premium
+    contradicts the equilibrium the chapter is built on).
 
     Pass `shrink=False` for the raw, unfloored sample mean -- appropriate when
-    you are deliberately measuring the estimate's instability (running it over
-    several windows and comparing the spread) rather than trying to price
-    something with it.
+    you are deliberately measuring the estimate's instability.
     """
-    clean = pd.Series(market_returns).dropna()
-    if len(clean) < 2:
-        return float("nan")
-
-    sample = float(clean.mean() * periods_per_year - risk_free_rate)
-    if not shrink:
-        return sample
-
-    weight = len(clean) / (len(clean) + MRP_SHRINKAGE_DAYS)
-    blended = weight * sample + (1.0 - weight) * prior
-    return max(MRP_FLOOR, blended)
+    # Pseudocode:
+    #   drop NaNs; if fewer than 2 points: return NaN
+    #   sample = mean daily return * periods_per_year - risk_free_rate
+    #   if not shrink: return sample
+    #   weight = n / (n + MRP_SHRINKAGE_DAYS)
+    #   blended = weight * sample + (1 - weight) * prior
+    #   return the larger of MRP_FLOOR and blended
+    raise NotImplementedError("realised_market_risk_premium")

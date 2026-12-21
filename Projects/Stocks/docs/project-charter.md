@@ -1,8 +1,11 @@
 # Project Documentation
 ## Stocks — 30-Day Equity Forecast from Price, News, and Macro Data
 
-**Status:** Scaffolding complete and running end-to-end. Ingest, feature
-engineering, evaluation, and the API are built; the model itself is open work.
+**Status (2026-12):** Reset to a learning scaffold. Every function in the core
+logic (windows, finance, ingest providers, features, pipeline, evaluate) has its
+signature, docstring and pseudocode, and raises `NotImplementedError`. The
+plumbing (config, CLI, registry, API, frontend) still runs. The tests are the
+spec. Implementation order: `docs/TODO.md` § Scaffold.
 **Author:** Vishu
 **Context:** Personal project. Grew out of the investments/valuation course
 (Bodie, Kane & Marcus 9CE) and an interest in building ML systems end to end.
@@ -37,9 +40,9 @@ retrieves and Gemini reads, never the reverse.
 
 The project has two halves that were deliberately separated. The **data and
 math half** — provider integration, caching, window discipline, the textbook
-formulas, validation methodology — is built. The **modelling half** is
-scaffolded and left open, because that is the part with the personal interest
-attached to it and doing it is the point.
+formulas, validation methodology — was built once, then reset to pseudocode in
+December 2026 so it can be implemented by hand. The **modelling half** was
+always left open. Doing both is the point.
 
 ## 2. Learning objectives
 

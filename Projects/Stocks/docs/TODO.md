@@ -9,19 +9,46 @@ each phase; the ordering is by information gained per hour, not by difficulty.
 
 ## Status
 
+**Reset to a learning scaffold (2026-12).** Core logic is pseudocode; you
+implement it. Plumbing still runs. Run `pytest -q --continue-on-collection-errors`
+to see progress: at reset, 71 tests pass (plumbing) and 158 fail or error, every
+one on a `NotImplementedError`.
+
 | area | state |
 |---|---|
-| window spec + leakage rule | **done**, 24 tests |
-| finance math (BKM Ch 5–12) | **done**, 94 tests against the textbook's worked examples |
-| ingest (5 retrieval windows → 3 datasets, 5 providers + synthetic) | **done** |
-| sentiment synthesis (Gemini) | **done**, verified against the live API — needs `GEMINI_API_KEY`, degrades to a lexicon without one |
-| feature engineering | **done**, ~400 numeric columns, no TF-IDF by default |
-| sklearn pipeline scaffold | **done** — runs, but unmodelled |
-| purged walk-forward evaluation | **done** |
-| FastAPI backend | **done** — `/predict` serves a baseline until a model exists |
+| window spec + leakage rule (`windows.py`) | **pseudocode** — spec: `tests/test_windows.py` |
+| finance math, BKM Ch 5–12 (`finance/`) | **pseudocode** — spec: `tests/test_finance.py` (textbook worked examples) |
+| ingest providers (`ingest/prices.py`, `news.py`, `macro.py`) | **pseudocode** fetch bodies; `__init__`/`available()` wired |
+| sentiment synthesis (`ingest/gemini.py`) | **pseudocode** — spec: `tests/test_sentiment.py` |
+| feature engineering (`features/`) | **pseudocode**, every feature key name listed |
+| sklearn pipeline (`pipeline.py`) | **pseudocode** — spec: `tests/test_pipeline.py` |
+| purged walk-forward evaluation (`evaluate.py`) | **pseudocode** |
+| config, CLI, registry, cache (`config.py`, `cli.py`, `ingest/base.py`, `ingest/registry.py`) | **working** |
+| FastAPI backend + frontend | **working**; `/predict` and `/windows` fail until finance and windows are done |
 | **the model** | **open** |
 | **experiment log** | **open** — nothing persists results today, see #ML-LOG |
-| frontend | not started — see charter §8 |
+
+### Scaffold — implementation order
+
+Dependencies run top to bottom. Each step unlocks the tests named.
+
+1. `windows.py` — `shift_months`, `DateWindow`, `WindowSpec`, `as_of_grid`.
+   Unlocks `test_windows.py` and lets `test_sentiment.py` collect.
+2. `finance/returns.py`, then `risk.py`, `portfolio.py`, `index_model.py`,
+   `capm.py`, `multifactor.py`, `event_study.py`, `technical.py`.
+   Unlocks `test_finance.py` and the API's `/predict`.
+3. Synthetic providers first (`SyntheticPriceProvider`, `SyntheticTextProvider`,
+   `SyntheticMacroProvider`, `constant_risk_free`), then the news helpers
+   (`_doc_id`, `_gdelt_query`, date parsers). This makes `run.py demo` reach
+   the feature code offline.
+4. `features/text.py`, then `ingest/gemini.py` (`SentimentBrief.to_dict`,
+   `_parse`, `_is_transient`, `SyntheticBriefProvider`, prompt building).
+5. `features/tabular.py`, `features/synthesis.py`, `features/assemble.py`.
+6. `evaluate.py`, then `pipeline.py`. `run.py demo` now prints an evaluation table.
+7. Live providers (`YFinanceProvider`, `GdeltProvider`, `FredProvider`, ...)
+   and `GeminiProvider._call`. These need network and keys; do them last.
+
+Then continue with Phase 0 below.
 
 ---
 

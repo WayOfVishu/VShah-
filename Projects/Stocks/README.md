@@ -4,8 +4,13 @@ A 30-day equity forecast built from three datasets: the stock's own price
 history, the indices it moves with, and a language model's synthesis of
 everything written about it — news, community chatter, and the macro backdrop.
 
-Two halves. The **APIs and the math** are built. The **machine learning** is
-scaffolded and left open on purpose — that is the part worth doing yourself.
+**This is a learning scaffold.** Every class and function in the core logic —
+`windows.py`, `finance/`, the ingest providers, `features/`, `pipeline.py`,
+`evaluate.py` — has its signature, docstring and a `# Pseudocode:` block, and
+raises `NotImplementedError`. The plumbing (config, CLI, provider registry,
+FastAPI backend, frontend) still works. The tests in `tests/` are the spec: each
+one goes green as you implement the function under it. Suggested order is in
+`docs/TODO.md` under **Scaffold**.
 
 ```
 py -m venv stocks-env --system-site-packages
@@ -14,7 +19,9 @@ py -m venv stocks-env --system-site-packages
 ```
 
 `demo` runs the whole thing offline on synthetic data — no keys, no network,
-about a minute. If it prints an evaluation table, the plumbing works.
+about a minute — **once the scaffold is implemented**. Until then it stops at
+the first `NotImplementedError`, which names the function to write next.
+`run.py providers` and the API's `/health` and `/resolve` work today.
 
 ---
 
@@ -248,10 +255,12 @@ allowed to look like a successful fetch.
 
 ## What is left for you
 
-`stocks/pipeline.py` is the file to work in. The preprocessing is wired
-(`ColumnTransformer` → `Pipeline` → `cross_validate` → `GridSearchCV`, the same
-shape as your Group20 notebook), three baseline models are in place, and it
-runs today. Eleven `#ML-n` tags mark the open work, tracked in `docs/TODO.md`.
+First, the scaffold: implement the pseudocode bodies in the order given in
+`docs/TODO.md` § Scaffold, using the tests as the spec. Then `stocks/pipeline.py`
+is the file to work in. Its pseudocode describes the same shape as your Group20
+notebook (`ColumnTransformer` → `Pipeline` → `cross_validate` → `GridSearchCV`)
+with three baseline models. Eleven `#ML-n` tags mark the open modelling work,
+tracked in `docs/TODO.md`.
 
 The highest-value one is **#ML-6, the ablation**: fit on numeric features only,
 then text only, then both. If the combined model does not beat numeric-only,

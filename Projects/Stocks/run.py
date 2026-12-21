@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Repo-root entry point -- mirrors hwcheck.py and Portfolio's run.py.
+"""Repo-root entry point -- mirrors Portfolio's run.py.
 
 Lets you run `py run.py <command>` from Projects/Stocks/ without setting
 PYTHONPATH. Mechanical plumbing; the real CLI is in stocks/cli.py.
