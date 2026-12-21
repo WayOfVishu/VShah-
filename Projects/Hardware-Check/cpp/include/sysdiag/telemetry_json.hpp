@@ -6,7 +6,7 @@
 // Fully implemented (src/telemetry_json.cpp) — this is mechanical structural
 // translation (struct field -> JSON key), not a C++ or systems concept worth
 // spending your limited project time on. The field names declared here are
-// the contract netdiag/schema.py (Python side) expects when it parses this
+// the contract go/netdiag/schema.go (Go side) expects when it parses this
 // binary's stdout — if you add fields to SystemSnapshot/SandboxBugReport
 // later, update both sides together.
 
@@ -27,12 +27,12 @@ void to_json(nlohmann::json& j, const SandboxBugReport& report);
 // Combines a SystemSnapshot and however many sandbox demo reports were run
 // into the single JSON object this binary prints to stdout. Top-level keys:
 // "system" (SystemSnapshot) and "memory_sandbox" (array of SandboxBugReport)
-// — matching python/netdiag/schema.py's SYSTEM_KEY / MEMORY_SANDBOX_KEY.
+// — matching go/netdiag/schema.go's SystemKey / MemorySandboxKey.
 nlohmann::json build_report(const SystemSnapshot& snapshot,
                              const std::vector<SandboxBugReport>& sandbox_reports);
 
-// Writes the JSON to stdout, one compact line, no trailing prose — netdiag.py
-// reads this stdout directly (see python/netdiag/engine_runner.py), so
+// Writes the JSON to stdout, one compact line, no trailing prose — hwcheck
+// reads this stdout directly (see go/netdiag/engine.go), so
 // nothing else should be printed to stdout by this binary.
 void emit_report(const nlohmann::json& report);
 

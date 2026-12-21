@@ -14,7 +14,7 @@ means:**
 `docs/working-plan.md`'s 12-week arc was paced for something closer to
 10-15 hours/week. At a genuine 3-4 hours/week, the same amount of *work*
 takes roughly **3-4x longer in calendar time**. This document's session
-count below comes out to roughly **35 sessions**, which at one session a
+count below comes out to roughly **36 sessions**, which at one session a
 week is **around 8-9 months**, not 12 weeks. That's not this project
 failing to fit a template — it's the honest arithmetic of the same scope
 at a slower, sustainable pace. `docs/project-charter.md` §8 (Constraints) already
@@ -53,6 +53,7 @@ Every session has the same four parts:
   g++ --version      # need GCC 10+ for real C++20 support
   cmake --version    # need 3.20+
   valgrind --version
+  go version         # need 1.24+; install from go.dev/dl, not apt (too old on 22.04)
   ```
 - Try building the repo exactly as it stands right now (it's expected to fail meaningfully, not cleanly):
   ```bash
@@ -264,82 +265,103 @@ ASan/Valgrind excerpts from both versions, not just prose claims.
 
 ---
 
-## Part 6 — network probes (5 sessions)
+## Part 6 — Go ramp-up, then the network probes (6 sessions)
 
-### Session 20 — `ping_probe.py`, happy path
-**Open:** `python/netdiag/ping_probe.py`.
-**Do:** get `subprocess.run(["ping", "-c", ...])` working and print the raw
-output. Don't parse it into numbers yet.
+Go replaced Python on 2026-12-21 (`docs/project-charter.md` §14, Open
+Decision #5), and unlike Python it's new to you. Session 20 is the ramp-up
+the original plan didn't need.
 
-### Session 21 — `ping_probe.py`, finish it
+### Session 20 — Go, outside the repo
+**Open:** <https://go.dev/tour> (Basics, Methods and interfaces, Concurrency
+through "Goroutines" and "Channels"), then `go/netdiag/config.go` (read
+only: what built Go plumbing looks like).
+**Do:** in a scratch folder (`go mod init scratch`), write three throwaway
+programs: run `ping -c 2 1.1.1.1` with `os/exec` and print stdout; time
+`net.LookupHost("example.com")` with `time.Since`; `json.Marshal` a small
+struct with `json:"..."` tags.
+**Don't:** open any stub in `go/netdiag/` yet.
+**Check:** you can explain Go's `(result, error)` return convention, and
+why `go vet` complains about an unused variable but not an unused function
+parameter.
+
+### Session 21 — `ping.go`, happy path
+**Open:** `go/netdiag/ping.go`.
+**Do:** get `exec.CommandContext(ctx, "ping", "-c", ...)` working and print
+the raw output. Don't parse it into numbers yet.
+
+### Session 22 — `ping.go`, finish it
 **Do:** parse avg/min/max latency (design question 1 — summary line vs.
-per-line parsing), handle an unreachable host (design question 2).
+per-line parsing), handle an unreachable host (design question 2: ping's
+exit status 1 is the trap).
 **Check:** `docs/TODO.md` `#NET-1` checked off.
 
-### Session 22 — `dns_probe.py`
-**Open:** `python/netdiag/dns_probe.py`.
-**Do:** implement `measure_dns()` end to end — it's one function, but read
-design questions 1-3 before picking `getaddrinfo` vs. `gethostbyname`.
-**Check:** `#NET-2` checked off; a bad hostname doesn't crash your test run.
+### Session 23 — `dns.go`
+**Open:** `go/netdiag/dns.go`.
+**Do:** implement `MeasureDNS()` end to end. It's one function, but read
+design questions 1-3 before picking `LookupHost` vs. `LookupIPAddr`.
+**Check:** `#NET-2` checked off; remove the `t.Skip` lines in
+`go/netdiag/dns_test.go` and get both tests green.
 
-### Session 23 — `port_scan.py`, sequential
-**Open:** `python/netdiag/port_scan.py`.
-**Do:** a correct **sequential** TCP connect scan. Ignore concurrency
-entirely this session (design question 2 explicitly says don't reach for
-threads until sequential is right).
-**Check:** un-skip `python/tests/test_port_scan.py`'s test and get it green.
+### Session 24 — `portscan.go`, sequential
+**Open:** `go/netdiag/portscan.go`.
+**Do:** a correct **sequential** TCP connect scan. Ignore goroutines
+entirely this session (design question 2 says why).
+**Check:** remove the `t.Skip` in `go/netdiag/portscan_test.go` and get it
+green.
 
-### Session 24 — `port_scan.py`, finish + `dns_probe.py` test
-**Do:** tune the timeout (design question 3), decide on concurrency or
-not, and be honest with yourself about whether it's worth the added
-complexity at this stage. Un-skip `test_dns_probe.py`'s two tests.
+### Session 25 — `portscan.go`, finish
+**Do:** tune the dial timeout (design question 3), then decide on
+goroutines or not, honestly, given the added complexity at this stage. If
+you add them, `go test -race ./...` must stay clean.
 **Check:** `#NET-3` checked off, both probe test files green.
 
 ---
 
 ## Part 7 — `#NET-4`: the IPC boundary (2 sessions)
 
-### Session 25 — `engine_runner.py`, happy path
-**Open:** `python/netdiag/engine_runner.py`, and re-read
-`cpp/src/main.cpp`'s comment on stdout/stderr/exit-code conventions.
-**Do:** `subprocess.run` + `json.loads` for the success case only.
+### Session 26 — `engine.go`, happy path
+**Open:** `go/netdiag/engine.go`, and re-read `cpp/src/main.cpp`'s comment
+on stdout/stderr/exit-code conventions.
+**Do:** `exec.CommandContext` + `json.Unmarshal` for the success case only.
 
-### Session 26 — `engine_runner.py`, failure paths
+### Session 27 — `engine.go`, failure paths
 **Do:** missing binary, non-zero exit, timeout, malformed JSON (design
 questions 2-4).
-**Check:** un-skip `python/tests/test_engine_runner.py`, both tests green.
-`#NET-4` checked off. `python hwcheck.py --raw --no-ai` should now print
-one merged JSON payload with no crashes — the whole non-AI pipeline works.
+**Check:** remove the `t.Skip` lines in `go/netdiag/engine_test.go`, all
+three tests green. `#NET-4` checked off. `go run ./go/cmd/hwcheck --raw --no-ai`
+should now print one merged JSON payload with no crashes — the whole non-AI
+pipeline works.
 
 ---
 
 ## Part 8 — Gemini integration (5 sessions)
 
-### Session 27 — get a key, design the prompt
+### Session 28 — get a key, design the prompt
 **Do:** register a free key at aistudio.google.com, copy `.env.example` to
-`.env`. In `python/ai_analyzer/prompt_builder.py`, write the prompt text
-and sketch the response schema (design questions 1-2).
+`.env`. In `go/analyzer/prompt.go`, write the prompt text and sketch
+`ResponseSchema` (design questions 1-2).
 
-### Session 28 — `gemini_client.py`, happy path
-**Open:** `python/ai_analyzer/gemini_client.py` (the built `get_client()`
-part first, then the `call_gemini()` stub).
+### Session 29 — `gemini.go`, happy path
+**Open:** `go/analyzer/gemini.go` (the built `NewClient()` first, then the
+`CallGemini()` stub).
 **Do:** get one real, successful API call working — no retry logic yet.
 
-### Session 29 — `gemini_client.py`, retry/backoff
+### Session 30 — `gemini.go`, retry/backoff
 **Do:** deliberately hammer the free-tier rate limit until you actually
 see a 429, then build the retry/backoff loop against a real observed
-failure instead of a hypothetical one.
+failure instead of a hypothetical one. Decide the test seam (design
+question 4) and fill in `gemini_test.go`.
 **Check:** `#AI-2` checked off.
 
-### Session 30 — `response_parser.py`
-**Open:** `python/ai_analyzer/response_parser.py`.
-**Do:** implement `parse_analysis()`, including at least one deliberately
+### Session 31 — `parse.go`
+**Open:** `go/analyzer/parse.go`.
+**Do:** implement `ParseAnalysis()`, including at least one deliberately
 malformed input to confirm your failure handling actually triggers.
 **Check:** `#AI-1`/`#AI-3` checked off.
 
-### Session 31 — the first real end-to-end run
-**Do:** `python hwcheck.py` for real, no flags. This is the first moment
-all three languages/modules connect in one run.
+### Session 32 — the first real end-to-end run
+**Do:** `go run ./go/cmd/hwcheck` for real, no flags. This is the first
+moment both languages and all modules connect in one run.
 **Check:** you get a real plain-language summary back, printed and (with
 `--export json`) written to `data/reports/`.
 
@@ -347,16 +369,16 @@ all three languages/modules connect in one run.
 
 ## Part 9 — Beta, feedback, and finishing (4 sessions)
 
-### Session 32 — get a real second pair of eyes
+### Session 33 — get a real second pair of eyes
 **Do:** hand the CLI to a classmate or mentor. Watch them run it without
 help. Take notes on what confused them or broke.
 
-### Session 33-34 — act on it
-**Do:** fix what session 32 surfaced. This is also the point
+### Session 34-35 — act on it
+**Do:** fix what session 33 surfaced. This is also the point
 `docs/project-charter.md` §14 flags for revisiting the C++20 → C++23 question —
 you now have a real working baseline to weigh that upgrade against.
 
-### Session 35 — finish
+### Session 36 — finish
 **Do:** write `README.md`'s Results/known-limitations sections with real,
 non-placeholder numbers. Confirm a completely clean checkout builds and
 runs. Walk through `docs/project-charter.md` §13's Acceptance Criteria line by
@@ -368,7 +390,7 @@ out of this plan) is checked off.
 
 ## Total, plainly
 
-~35 sessions. At one 3-4 hour session/week, that's roughly **35 weeks —
+~36 sessions. At one 3-4 hour session/week, that's roughly **36 weeks —
 about 8-9 months** from Session 1 to a finished v1. That number is the
 point of this document: it's what "3-4 hours a week" actually costs for
 this scope, stated up front instead of discovered halfway through by

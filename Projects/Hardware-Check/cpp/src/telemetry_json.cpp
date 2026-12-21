@@ -43,7 +43,7 @@ nlohmann::json build_report(const SystemSnapshot& snapshot,
 
 void emit_report(const nlohmann::json& report) {
     // dump() with no indent argument -> compact single line. Keep it that
-    // way: engine_runner.py reads exactly one JSON value from stdout
+    // way: go/netdiag/engine.go reads exactly one JSON value from stdout
     // (project-charter.md Section 10 risk: "keep the JSON payload small").
     std::cout << report.dump() << std::endl;
 }

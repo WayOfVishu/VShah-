@@ -19,13 +19,8 @@ data/cache/*
 !data/reports/.gitkeep
 !data/cache/.gitkeep
 
-# --- python ---
-__pycache__/
-*.pyc
-.venv/
-venv/
-*.egg-info/
-.pytest_cache/
+# --- go ---
+/hwcheck
 
 # --- OS / editor ---
 .vscode/
