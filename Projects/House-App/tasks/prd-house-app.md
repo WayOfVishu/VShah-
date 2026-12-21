@@ -46,6 +46,8 @@ We are two adults who moved into a house in northeast Calgary in fall 2026. Righ
 
 ### 4.0 Phase 0: no code, no purchase (do this week)
 
+Started 2026-12-21. Checklist: [tasks-phase-0.md](tasks-phase-0.md).
+
 1. **Warranty (confirmed).** We are the first owners. We took possession on **2026-10-20**, and the builder's check-in walkthrough was the same day. Alberta new home warranty coverage therefore ends on:
    - **2027-10-20**: 1 year, materials and labour
    - **2028-10-20**: 2 years, delivery and distribution systems

@@ -1,0 +1,13 @@
+# House data never enters this public repo (PRD §7.5).
+*.db
+*.db-*
+*.csv
+!templates/*.csv
+data/
+backups/
+.env
+
+# Build output (Phase 2 add-on)
+dist/
+node_modules/
+__pycache__/
