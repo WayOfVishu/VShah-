@@ -81,4 +81,18 @@ PARTICIPANT_COLUMNS = {
 def build_feature_table(snapshot_minute: int = SNAPSHOT_MINUTE) -> pd.DataFrame:
     """Return the flat, joined (but not yet numerically encoded) participant
     table -- one row per participant, columns exactly PARTICIPANT_COLUMNS."""
-    raise NotImplementedError("build_feature_table() is not implemented yet -- see docs/TODO.md #FEAT-3")
+    # Pseudocode:
+    #   step 1, materialise (idempotent):
+    #       for each timeline JSON in data/raw/:
+    #           num_to_pid = {riot_participant_num: participant_id} for that match (from SQLite)
+    #           insert extract_item_snapshot(...) rows into item_snapshots
+    #           insert extract_participant_frames(...) rows into participant_frames
+    #           (INSERT OR REPLACE + primary keys = running twice changes nothing)
+    #   step 2, join (SQL or pandas, your call):
+    #       participants JOIN matches (patch filter, game_start_ts)
+    #       enemy_laner = same match, same role, other team_id
+    #       allies / enemies = the other champions in the match, as lists
+    #       items = item_snapshots at snapshot_minute, as a list (empty list if none)
+    #       gold_diff = sum(own team total_gold) - sum(other team) at snapshot_minute
+    #   rename to exactly PARTICIPANT_COLUMNS, return the DataFrame
+    raise NotImplementedError("build_feature_table -- see docs/TODO.md #FEAT-3")

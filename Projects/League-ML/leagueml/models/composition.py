@@ -49,14 +49,34 @@ class CompositionModel(nn.Module):
 
     def __init__(self, n_champions: int, n_roles: int, n_items: int, d_model: int = 32,
                  n_heads: int = 4, n_layers: int = 1) -> None:
-        super().__init__()
-        raise NotImplementedError("CompositionModel is not implemented yet -- see docs/TODO.md #DL-5")
+        # Pseudocode:
+        #   super().__init__()
+        #   self.champ = nn.Embedding(n_champions, d_model, padding_idx=PAD_ID)
+        #   self.side  = nn.Embedding(2, d_model)        0 = ally, 1 = enemy
+        #   self.role  = nn.Embedding(n_roles, d_model)
+        #   self.items = nn.EmbeddingBag(n_items, d_model, mode="mean", padding_idx=PAD_ID)
+        #   layer = nn.TransformerEncoderLayer(d_model, n_heads, dim_feedforward=2*d_model,
+        #                                      batch_first=True)
+        #   self.encoder = nn.TransformerEncoder(layer, n_layers)
+        #   self.head = Linear(d_model -> 1)
+        #   NO positional encoding (q1): order of the champions must not matter
+        raise NotImplementedError("CompositionModel.__init__ -- see docs/TODO.md #DL-5")
 
     def forward(self, batch: dict[str, torch.Tensor]) -> torch.Tensor:
-        raise NotImplementedError("see docs/TODO.md #DL-5")
+        # Pseudocode:
+        #   tokens (B, 10, d_model):
+        #       focal champion + side(ally) + role(batch["role"]) + items(batch["items"])
+        #       4 allies     + side(ally)
+        #       5 enemies    + side(enemy)   (enemy_laner is one of these)
+        #   h = encoder(tokens)              every token attends to every other
+        #   pooled = h.mean(dim=1)           permutation-invariant
+        #   return head(pooled).squeeze(-1)
+        #   (q2, the exact version: logit = f(A, B) - f(B, A), i.e. run it again with the
+        #    sides swapped and subtract -- swapping teams then flips P(win) exactly)
+        raise NotImplementedError("CompositionModel.forward -- see docs/TODO.md #DL-5")
 
 
 def build(n_champions: int, n_roles: int, n_items: int, d_model: int = 32, n_heads: int = 4,
           n_layers: int = 1, **_) -> CompositionModel:
-    return CompositionModel(n_champions, n_roles, n_items, d_model=d_model,
-                            n_heads=n_heads, n_layers=n_layers)
+    # Pseudocode: return CompositionModel(n_champions, n_roles, n_items, d_model, n_heads, n_layers)
+    raise NotImplementedError("composition.build")

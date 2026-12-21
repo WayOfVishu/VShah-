@@ -2,7 +2,7 @@
 
 **Type:** Solo portfolio project
 **Purpose:** Build genuine, hands-on Python and deep-learning engineering skill and produce a public repo to support CS MSc (ML-focus) applications
-**Status:** Scaffolded — plumbing, synthetic data, the training loop and the evaluation harness are built; ingestion, features and the networks are the open work
+**Status (2026-12):** Reset to a learning scaffold. Plumbing (config, Data Dragon, storage, CLI, API skeleton) works. Everything else, including synthetic data, the training loop, the evaluation harness, the MLP and the floor, is pseudocode to implement (`docs/TODO.md` § Scaffold). Section 18's "built for you" list below records the original split.
 **Last updated:** 2026-09-10 (v3 — see Section 0)
 
 ---
@@ -126,7 +126,7 @@ Data Dragon CDN ────┘         │                                    �
                                     recommend.py ──► `py run.py recommend` / POST /api/recommend
 ```
 
-### Module Breakdown (as built — see Section 17 for the full tree)
+### Module Breakdown (as originally built — since 2026-12 every **built** item below except static/, storage/, cli.py and the API is pseudocode; see Section 17 for the full tree)
 - `leagueml/static/` — Data Dragon client — **built**
 - `leagueml/storage/` — SQLite connection + generic insert/query helpers — **built**
 - `leagueml/ingestion/` — rate limiter, Riot client, checkpointing, orchestrator — **scaffolded, logic is `#ING-1..4`**

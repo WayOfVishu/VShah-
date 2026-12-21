@@ -61,4 +61,14 @@ rank candidate items by predicted win-probability lift.
 def recommend_items(champion: str, enemy: str, role: str, model, vocabs: dict | None,
                     *, top_k: int = 3) -> list[tuple[str, float]]:
     """Return the top_k (item_name, win_probability_lift) pairs for this matchup."""
-    raise NotImplementedError("recommend_items() is not implemented yet -- see docs/TODO.md #REC-1")
+    # Pseudocode:
+    #   vocabs MUST come from the checkpoint (q3); None -> raise a clear error
+    #   candidates = items in vocabs["item"] except <pad>/<unk> (narrow further if you like)
+    #   context row: champion, role, enemy_laner from the arguments;
+    #       allies / enemies filled per q2 (UNK, averaged real teams, or CLI options);
+    #       gold_diff held fixed at 0 (q1 -- the confounding trap)
+    #   baseline = P(win) for the context with no candidate item (your lift definition)
+    #   stack one row per candidate (context + that item), encode, ONE forward pass
+    #       under torch.no_grad(), sigmoid -> probabilities
+    #   lift = probability - baseline; sort descending; return top_k (item_name, lift)
+    raise NotImplementedError("recommend_items -- see docs/TODO.md #REC-1")

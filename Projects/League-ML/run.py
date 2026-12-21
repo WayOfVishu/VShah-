@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Project-root entry point -- mirrors Stocks' run.py and Hardware-Check's hwcheck.py.
+"""Project-root entry point -- mirrors Stocks' run.py.
 
 Lets you run `py run.py <command>` from Projects/League-ML/ without setting
 PYTHONPATH. Mechanical plumbing; the real CLI is in leagueml/cli.py.

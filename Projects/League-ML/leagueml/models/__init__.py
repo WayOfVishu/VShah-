@@ -1,6 +1,6 @@
 """Model registry -- `py run.py train --model <name>` looks names up here.
 
-    mlp          built    the reference network over one dense vector
+    mlp          scaffold the reference network over one dense vector
     embedding    #DL-2    learned champion / role / item embeddings
     composition  #DL-5    attention over the ten champions
     timeline     #DL-7    a recurrent model over per-minute frames

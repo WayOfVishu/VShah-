@@ -6,11 +6,14 @@ participant-level table of champions, matchups, items and gold, and fed to
 for a matchup, the way u.gg/op.gg do, at a scale one person can understand
 every line of.
 
-Two halves, split the same way as Stocks. The **plumbing and the honesty**
-are built: config, storage, synthetic data, the training loop, the evaluation
-harness, the CLI and API skeletons. The **ingestion, the features and the
-networks** are scaffolded and left open on purpose — that is the part worth
-doing yourself.
+**This is a learning scaffold.** Only the plumbing works: config, the Data
+Dragon client, SQLite storage, the schema, the CLI and the FastAPI skeleton.
+Everything else has its signature, docstring and a `# Pseudocode:` block, and
+raises `NotImplementedError`. That covers synthetic data, the training loop,
+the evaluation harness, the reference MLP, the logistic-regression floor,
+ingestion, features, the networks and the recommender. The tests are the spec.
+Start with `docs/TODO.md` § **Scaffold**: `run.py demo` works once its first
+three steps are done.
 
 ```
 cd "../../Virtual Environments"
@@ -96,7 +99,7 @@ leagueml/
   evaluate.py           match-grouped splits, metrics, canary
   recommend.py          item recommendations                         <-- #REC-1, yours
 backend/app/            FastAPI: /api/health, /api/recommend
-tests/                  real tests for the built parts; skipped "write me" tests for yours
+tests/                  real tests (the scaffold's spec); skipped "write me" tests for yours
 docs/                   charter, working plan, TODO
 ```
 

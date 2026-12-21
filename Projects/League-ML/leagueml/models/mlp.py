@@ -1,6 +1,7 @@
 """
-The reference network -- **built for you**. A small feed-forward net over one
-dense feature vector.
+The reference network: a small feed-forward net over one dense feature vector.
+
+SCAFFOLD: every body below is pseudocode for you to implement.
 
 Carried over from the draft's WinPredictorNN with one change: forward() takes
 the batch dict and reads batch["x"], so it trains through the same loop as
@@ -28,21 +29,23 @@ class WinPredictorNN(nn.Module):
     depth."""
 
     def __init__(self, n_features: int, hidden_dim: int = 32) -> None:
-        super().__init__()
-        self.net = nn.Sequential(
-            nn.Linear(n_features, hidden_dim),
-            nn.ReLU(),
-            nn.Linear(hidden_dim, hidden_dim // 2),
-            nn.ReLU(),
-            nn.Linear(hidden_dim // 2, 1),
-        )
+        # Pseudocode:
+        #   super().__init__()  (always first in an nn.Module)
+        #   self.net = nn.Sequential of:
+        #       Linear(n_features -> hidden_dim), ReLU,
+        #       Linear(hidden_dim -> hidden_dim // 2), ReLU,
+        #       Linear(hidden_dim // 2 -> 1)
+        raise NotImplementedError("WinPredictorNN.__init__")
 
     def forward(self, batch: dict[str, torch.Tensor]) -> torch.Tensor:
-        # Raw logits out -- BCEWithLogitsLoss (train.py) applies the sigmoid
-        # internally, which is numerically more stable than doing sigmoid()
-        # here and using plain BCELoss.
-        return self.net(batch["x"]).squeeze(-1)
+        # Pseudocode:
+        #   run batch["x"] (B, n_features) through self.net -> (B, 1)
+        #   squeeze the last dimension -> (B,)
+        #   return RAW logits: no sigmoid here. BCEWithLogitsLoss (train.py)
+        #   applies it internally, which is numerically more stable.
+        raise NotImplementedError("WinPredictorNN.forward")
 
 
 def build(n_features: int, hidden_dim: int = 32, **_) -> WinPredictorNN:
-    return WinPredictorNN(n_features=n_features, hidden_dim=hidden_dim)
+    # Pseudocode: return WinPredictorNN(n_features, hidden_dim)
+    raise NotImplementedError("mlp.build")

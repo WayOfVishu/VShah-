@@ -44,4 +44,18 @@ def extract_item_snapshot(match_timeline: dict, participant_id: int, snapshot_mi
     elsewhere -- keep that distinction straight when you call this from
     build_feature_table.py.
     """
-    raise NotImplementedError("extract_item_snapshot() is not implemented yet -- see docs/TODO.md #FEAT-1")
+    # Pseudocode:
+    #   cutoff_ms = snapshot_minute * 60000
+    #   owned = []   (a list, not a set: two of the same item is possible)
+    #   for frame in match_timeline["info"]["frames"]:
+    #       for event in frame["events"], in timestamp order:
+    #           skip events after cutoff_ms, or for another participantId
+    #           ITEM_PURCHASED -> append itemId
+    #           ITEM_SOLD      -> remove one itemId
+    #           ITEM_UNDO      -> reverse the purchase/sale it undoes (look at the
+    #                             event's beforeId / afterId fields on real data)
+    #           ITEM_DESTROYED -> consumed or upgraded into something else? (your call)
+    #   filter consumables / components here, or not (your call -- it decides what
+    #       the recommender can recommend)
+    #   return owned
+    raise NotImplementedError("extract_item_snapshot -- see docs/TODO.md #FEAT-1")

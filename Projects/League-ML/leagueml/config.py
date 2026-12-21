@@ -3,7 +3,7 @@ Central configuration: paths, constants, and secrets loaded from environment.
 
 This file is plumbing, not a learning exercise -- it's written out in full so
 every other module has one obvious place to pull settings from. Same decision
-as Hardware-Check's `python/netdiag/config.py` and Jira-Sync's
+as Hardware-Check's `go/netdiag/config.go` and Jira-Sync's
 `jira_sync/config.py`.
 """
 
