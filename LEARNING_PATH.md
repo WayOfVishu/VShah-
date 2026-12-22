@@ -61,6 +61,41 @@ tasks, no code) and Jobs-Web-App (in daily use).
    applications need a fresh ML project sooner, Stocks' finance module is
    self-contained and could start in parallel with Hardware-Check's Go half.
 
+## Where to learn
+
+One habit for every session: read the matching lesson, write a tiny program
+in a scratch folder, then do the real task. W3Schools is fine for a quick
+syntax lookup, but too shallow on memory and ownership to learn from.
+
+**C++ (Hardware-Check, Parts 2-5)**
+- [learncpp.com](https://www.learncpp.com) — the main course. Free and modern.
+  - Sessions 2-3: the pointers and references chapter, then "Dynamic memory
+    allocation with new and delete".
+  - Part 5 (`#MEM-2`/`#MEM-3`): the move semantics and smart pointers chapter.
+- [cppreference.com](https://en.cppreference.com) — the reference. Look things up here; don't learn from it.
+- [godbolt.org](https://godbolt.org) — try a snippet in the browser. Valgrind
+  and ASan still need a local WSL build.
+- [Exercism C++ track](https://exercism.org/tracks/cpp) — optional extra reps, with tests.
+- [OSTEP](https://pages.cs.wisc.edu/~remzi/OSTEP/) — free OS book: memory,
+  processes, the `/proc` side (Part 3).
+- [Beej's Guide to Network Programming](https://beej.us/guide/bgnet/) — sockets, read before Part 6.
+
+**Go (Hardware-Check, Session 20 onward)**
+- [A Tour of Go](https://go.dev/tour) — first.
+- [Go by Example](https://gobyexample.com) — reference while writing the probes.
+
+**Python and classical ML (Stocks)**
+- [The Python Tutorial](https://docs.python.org/3/tutorial/) — language refresh.
+- [scikit-learn User Guide](https://scikit-learn.org/stable/user_guide.html) —
+  Pipelines, `cross_validate`, `TimeSeriesSplit`.
+- *Hands-On Machine Learning* (Géron), Part I — optional book.
+- The textbook (new edition) — chapter summaries go in `References/Stocks/`.
+
+**Neural networks (League-ML)**
+- [PyTorch tutorials: Learn the Basics](https://pytorch.org/tutorials/beginner/basics/intro.html)
+- [Karpathy, Neural Networks: Zero to Hero](https://karpathy.ai/zero-to-hero.html) —
+  builds backprop and training loops by hand; pairs with writing `train.py`.
+
 ## Per-stage done-when
 
 - **Hardware-Check:** `hwcheck` produces a full report with real C++
