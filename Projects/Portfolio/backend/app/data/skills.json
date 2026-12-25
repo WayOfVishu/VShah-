@@ -1,15 +1,5 @@
 [
   {
-    "group": "Machine Learning & MLOps",
-    "items": [
-      { "name": "LLM agents and orchestration", "where": "Pembina: tag automation and an internal RAG agent" },
-      { "name": "YOLOv8", "where": "CPKC capstone: real-time signal classification" },
-      { "name": "OpenCV", "where": "CPKC capstone: 6-stage image pipeline" },
-      { "name": "Edge inference", "where": "CPKC capstone: Raspberry Pi 4" }
-    ],
-    "also": ["Model optimization", "scikit-learn", "TensorFlow"]
-  },
-  {
     "group": "Data Engineering",
     "items": [
       { "name": "Fivetran Connector SDK", "where": "Pembina: modular connector framework" },
@@ -18,6 +8,16 @@
       { "name": "REST APIs", "where": "Pembina connectors, Jobs Web App" }
     ],
     "also": ["Airflow", "dbt"]
+  },
+  {
+    "group": "Machine Learning & MLOps",
+    "items": [
+      { "name": "LLM agents and orchestration", "where": "Pembina: tag automation and an internal RAG agent" },
+      { "name": "YOLOv8", "where": "CPKC capstone: real-time signal classification" },
+      { "name": "OpenCV", "where": "CPKC capstone: 6-stage image pipeline" },
+      { "name": "Edge inference", "where": "CPKC capstone: Raspberry Pi 4" }
+    ],
+    "also": ["Model optimization", "scikit-learn", "TensorFlow"]
   },
   {
     "group": "Cloud & Infrastructure",
