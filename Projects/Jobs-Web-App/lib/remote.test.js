@@ -19,6 +19,19 @@ test("US-only remote does not qualify — it needs a TN visa", () => {
   assert.equal(r.qualifies, false);
 });
 
+test("the location field alone is enough to fence a job to the US", () => {
+  for (const loc of ["Remote - US", "Remote, USA", "Remote (U.S.)", "Remote - U.S.A.", "REMOTE US", "Remote - United States"]) {
+    assert.equal(classifyRemote(job(loc, "Build things.")).scope, "us", loc);
+  }
+  assert.equal(classifyRemote(job("Remote", "Must be located in the US.")).scope, "us");
+});
+
+test("a US mention in the body does not attach to a bare Remote location", () => {
+  assert.equal(isTrulyRemote(job("Remote", "Our US team is growing.")), true);
+  assert.equal(isTrulyRemote(job("Remote", "Come build great things with us.")), true);
+  assert.equal(isTrulyRemote(job("Remote", "Remote in U.S. timezones - Pacific, Mountain, Central")), true);
+});
+
 test("remote in Canada or the US still qualifies", () => {
   // Naming the US alongside Canada does not disqualify a job that can be done
   // from Calgary; only a posting that names the US and never Canada is fenced.

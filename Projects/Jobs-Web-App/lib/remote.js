@@ -77,14 +77,19 @@ const CANADA_SCOPE = [
 // "US" has to be matched case-sensitively. Lowercase "us" is the pronoun, and
 // treating it as a country turned "Remote — Build things with us" into a
 // US-fenced posting. Every pattern below is therefore case-SENSITIVE for the
-// abbreviation, with spelled-out variants added back where they are safe.
-const US = "(?:U\\.S\\.A?|USA?|United States)";
+// abbreviation, with spelled-out variants added back where they are safe. The
+// words around it do vary in case ("Remote - US", "Must be based in the US"),
+// so each allows a capital first letter.
+//
+// The lookahead stands in for \b, which never matches after "U.S.".
+const US = "(?:U\\.S\\.(?:A\\.?)?|USA?|United States)(?!\\w)";
 const US_SCOPE = [
-  new RegExp(`\\bremote\\b[^.]{0,40}\\b${US}\\b`),
+  // "Remote in U.S. timezones" is about hours, not residence.
+  new RegExp(`\\b(?:[Rr]emote|REMOTE)\\b[^.\\n]{0,40}\\b${US}(?!\\s+time[- ]?zones?\\b)`),
   new RegExp(`\\b${US}[- ]?(?:only|based)\\b`),
-  new RegExp(`\\bmust\\s+(?:reside|be located|be based)\\s+in\\s+the\\s+${US}\\b`),
-  new RegExp(`\\b(?:eligible|authorized|authorised)\\s+to\\s+work\\s+in\\s+the\\s+${US}\\b`),
-  new RegExp(`\\banywhere in the ${US}\\b`),
+  new RegExp(`\\b[Mm]ust\\s+(?:reside|be located|be based)\\s+in\\s+the\\s+${US}`),
+  new RegExp(`\\b(?:[Ee]ligible|[Aa]uthori[sz]ed)\\s+to\\s+work\\s+in\\s+the\\s+${US}`),
+  new RegExp(`\\b[Aa]nywhere in the ${US}`),
   /\bmust reside in the united states\b/i,
   /\banywhere in the united states\b/i,
 ];
@@ -129,6 +134,17 @@ export function beforeDisclaimer(body) {
   }
   return text.slice(0, cut);
 }
+
+// The portfolio's live demo imports this file and uses the patterns to show
+// which phrase decided a verdict. Exported so it never needs its own copy.
+export const PATTERNS = {
+  CLAIMS_REMOTE,
+  FULLY_REMOTE,
+  HYBRID_SIGNALS,
+  CANADA_SCOPE,
+  US_SCOPE,
+  GLOBAL_SCOPE,
+};
 
 const anyMatch = (patterns, text) => patterns.some((re) => re.test(text));
 const firstMatch = (patterns, text) => patterns.find((re) => re.test(text));
