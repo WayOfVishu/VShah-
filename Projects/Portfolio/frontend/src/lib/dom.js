@@ -1,9 +1,4 @@
-/** Small DOM helpers. No framework — the page is rendered once from static
- *  data, so a diffing library would be solving a problem this site does not
- *  have. */
-
-/** Escape anything that came from a user before it goes near innerHTML.
- *  Site copy is mine and trusted; demo input is not. */
+/** Escape anything before it goes near innerHTML. */
 export const esc = (s) =>
   String(s ?? '')
     .replace(/&/g, '&amp;')
@@ -12,25 +7,31 @@ export const esc = (s) =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 
-export const $ = (sel, root = document) => root.querySelector(sel);
-export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
-
-/** Set innerHTML from an array of html strings. */
-export const fill = (el, parts) => {
-  if (el) el.innerHTML = Array.isArray(parts) ? parts.join('') : parts;
-  return el;
-};
-
-/** Stagger helper: returns an inline style that offsets a reveal. */
-export const delay = (i, step = 70) => `--reveal-delay:${i * step}ms`;
-
 /** "2026-05" -> "May 2026"; null -> "Present". */
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export function fmtMonth(value) {
   if (!value) return 'Present';
   const [y, m] = String(value).split('-');
-  const idx = Number(m) - 1;
-  return MONTHS[idx] ? `${MONTHS[idx]} ${y}` : String(value);
+  const month = MONTHS[Number(m) - 1];
+  return month ? `${month} ${y}` : String(value);
 }
 
-export const fmtRange = (start, end) => `${fmtMonth(start)} — ${fmtMonth(end)}`;
+/** Wrap character ranges of `text` in <mark>. Overlapping ranges merge, and a
+ *  merged range counts against the posting if any part of it does. */
+export function highlight(text, ranges) {
+  const merged = [];
+  for (const r of [...ranges].sort((a, b) => a.start - b.start)) {
+    const last = merged.at(-1);
+    if (last && r.start <= last.end) {
+      last.end = Math.max(last.end, r.end);
+      last.against ||= r.against;
+    } else merged.push({ ...r });
+  }
+  let out = '';
+  let at = 0;
+  for (const { start, end, against } of merged) {
+    out += `${esc(text.slice(at, start))}<mark${against ? ' class="against"' : ''}>${esc(text.slice(start, end))}</mark>`;
+    at = end;
+  }
+  return out + esc(text.slice(at));
+}

@@ -1,48 +1,44 @@
 # Portfolio
 
-My professional portfolio. A FastAPI backend, a Vite + vanilla-JS frontend, and
-a hand-written WebGL field behind the hero.
+My professional portfolio. A Vite + vanilla-JS static site with a hand-written
+WebGL contour map behind the hero, hosted on Cloudflare.
+
+| Address | Serves |
+|---|---|
+| `home.vihangshah.ca` | `index.html`: hero with the live demo, experience, skills, education, contact |
+| `projects.vihangshah.ca` | `projects.html`: projects, case studies, the full demo |
+| `vihangshah.ca`, `www.vihangshah.ca` | redirect to home |
 
 ```
-cd backend  && py -m venv portfolio && ./portfolio/Scripts/python.exe -m pip install -r requirements.txt
-cd frontend && npm install
+cd frontend
+npm install
+npm run dev      # home at :5173, projects at :5173/projects.html
+npm test         # hostname routing, demo verdicts
+npm run build
 ```
 
-Two processes in development, one in production:
+## Deploying
 
-```
-# dev — API on :8000 with autoreload, site on :5173 with HMR
-cd backend  && ./portfolio/Scripts/python.exe run.py
-cd frontend && npm run dev
-
-# production — build the site, then serve everything from one process
-cd frontend && npm run build
-cd backend  && ./portfolio/Scripts/python.exe run.py --serve-static
-```
+Cloudflare builds and deploys on every push to `main`. `frontend/wrangler.jsonc`
+lists the hostnames, and `frontend/worker.js` picks the page for each one. To
+redirect another name to home, add a line to `routes`.
 
 ---
 
 ## The one architectural decision worth knowing
 
-**Page content is bundled at build time. Only the demos call the API.**
+**Everything is written into the HTML at build time. There is no server.**
 
-`vite.config.js` aliases `@data` to `backend/app/data/`, so `main.js` imports
-the content JSON directly and Vite inlines it into the bundle. Three things
-follow from that:
+The `prerender` plugin in `vite.config.js` reads `backend/app/data/*.json`,
+calls `renderPage()` in `sections/render.js`, and puts the result in the page.
+The HTML that ships already holds all the copy, so it reads fine before any
+script loads, with JavaScript off, and in a crawler. `main.js` only adds what
+responds to a visitor: the theme picker, the phone menu, the demo, and the
+contour map.
 
-- the page paints complete on the first script evaluation — no loading state,
-  no layout shift, no spinner
-- the site is fully functional with the backend switched **off**
-- `frontend/dist/` is a plain static site, so it can live on a free CDN while
-  only the Python process needs paid hosting
-
-The API serves the same JSON at `/api/summary`, so there is still exactly one
-source of truth. The frontend just reads it earlier than a fetch would.
-
-The backend therefore exists for one reason: **the live demos**. That is also
-why it is Python rather than a second Node process — the stocks forecaster and
-the LoL build suggestor both need `pandas`/`scikit-learn` inference endpoints,
-and this is where they will land.
+The FastAPI process in `backend/` is not deployed and the site does not call
+it. It is kept for the stocks forecaster and the LoL build suggestor, which will
+need inference endpoints. Only `backend/app/data/` is used by the live site.
 
 ---
 
@@ -52,81 +48,95 @@ and this is where they will land.
 Portfolio/
 ├── backend/
 │   ├── app/
-│   │   ├── main.py          FastAPI app; mounts frontend/dist in --serve-static
+│   │   ├── main.py          FastAPI app (not deployed)
 │   │   ├── content.py       loads + caches app/data/*.json
-│   │   ├── data/            ALL site copy lives here — edit content, not markup
-│   │   │   ├── profile.json      name, summary, hero metrics, contact links
-│   │   │   ├── projects.json     projects + full case studies
-│   │   │   ├── experience.json   roles, highlights, proprietary flags
-│   │   │   ├── skills.json       skills matrix, 1-5 levels
+│   │   ├── data/            ALL site copy lives here: edit content, not markup
+│   │   │   ├── profile.json      name, summary, contact links
+│   │   │   ├── projects.json     projects + case studies
+│   │   │   ├── experience.json   roles and highlights
+│   │   │   ├── skills.json       skills, and where each was used
 │   │   │   └── education.json    degrees + notable
-│   │   ├── demos/remote.py  the remote classifier (real logic, see below)
-│   │   └── routers/         content.py, demos.py
-│   ├── requirements.txt     runtime deps
+│   │   └── routers/content.py
+│   ├── requirements.txt
 │   └── run.py               entry point
 └── frontend/
-    ├── index.html           structural shell only; sections are filled by JS
+    ├── index.html, projects.html, 404.html    <head> only; the body is generated
+    ├── vite.config.js       the prerender plugin
+    ├── worker.js            hostname routing on Cloudflare
+    ├── wrangler.jsonc       Cloudflare config
+    ├── public/              favicon, robots.txt, og.png (the link-preview image),
+    │                        _headers (security and cache headers on Cloudflare)
     └── src/
-        ├── main.js          imports content, paints, then wires behaviour
-        ├── gl/field.js      the WebGL2 hero field
-        ├── lib/             dom, api, motion (reveals/counters/nav/clock)
-        ├── sections/render.js   all section markup
-        └── demos/           remoteClassifier.js, telemetry.js
+        ├── main.js          wires up the parts that respond
+        ├── gl/field.js      the WebGL2 contour map
+        ├── lib/dom.js       escaping, dates, highlighting
+        ├── lib/theme.js     light, dark, or system
+        ├── fonts/           Archivo, self-hosted, with its licence
+        ├── sections/render.js   all page markup (runs at build time)
+        └── demos/           classify.js (verdicts), checker.js (its interface)
 ```
 
 ### Editing the site
 
 Almost everything is a content edit, not a code edit. Change a file in
-`backend/app/data/`, then `npm run build`. Set `PORTFOLIO_RELOAD=1` to make the
-API re-read the files on every request while you are writing.
+`backend/app/data/` and push.
+
+- A highlight in `experience.json` can carry a `mark`: the exact phrase in its
+  `text` that states the outcome. It gets the highlighter.
+- To add a résumé, put `resume.pdf` in `frontend/public/` and add
+  `{ "label": "Résumé", "url": "https://home.vihangshah.ca/resume.pdf" }` to
+  `links` in `profile.json`.
+
+---
+
+## Design
+
+A survey sheet: pale ground, blue-black ink, one blue for anything clickable.
+Highlighter yellow means evidence, on the demo's deciding phrase and on the
+measured outcome of each job. If it is not evidence, it is not yellow. Tokens
+are in `src/styles/tokens.css`.
+
+Colours are written once as `light-dark(day, night)`. The site follows the
+system's setting until the visitor picks a theme in the header. The choice is
+kept in a cookie on `vihangshah.ca`, because `home.` and `projects.` are
+separate origins and do not share `localStorage`.
+
+The square chart is drawn at build time from `corpus` in `projects.json`: one
+square per job posting the classifier was measured on.
 
 ---
 
 ## The live demo is real
 
-`backend/app/demos/remote.py` is a direct port of the Jobs Web App's
-`lib/remote.js` — the classifier that decides whether a job posting is
-genuinely remote, secretly hybrid, or US-fenced. It was verified against the
-original by running both over the same six cases and diffing `scope`,
-`isHybrid`, and `qualifies`. All six matched.
+The remote classifier runs in the visitor's browser. `demos/classify.js` imports
+the Jobs Web App's own `lib/remote.js`, the code that decides whether a job
+posting is genuinely remote, secretly hybrid, or US-only. There is no second
+copy to fall behind, so a change there reaches the demo on the next deploy.
 
-Every verdict returns its **evidence**: the phrase that decided it, which field
-it came from, and its offset, so the UI can highlight it in the input. A
-classifier you cannot interrogate is just an opinion.
+Every verdict marks the phrase that decided it. The six samples are each chosen
+because they break a naive implementation: the boilerplate trap, the pronoun
+trap ("build things with us" is not the United States), Canada-or-US, and so on.
 
-The six samples are each chosen because they break a naive implementation —
-the boilerplate trap, the pronoun trap ("build things with us" is not the
-United States), Canada-or-US, and so on.
-
-**If the classifier changes in the Jobs Web App, change it here too.** The
-patterns are the contract between the two, and nothing enforces it
-automatically — the parity was checked by hand at the time of the port. If the
-two ever disagree, the demo is quietly lying about how the real pipeline
-behaves, so re-check it by eye after any edit to either side.
-
-The second panel (telemetry readout) is openly labelled *simulated* — the real
-diagnostics engine reads `/proc`, which a browser does not have.
+The diagnostics report on the projects page is a labelled mockup. Replace it
+with real output once the engine runs.
 
 ---
 
 ## What is deliberately not here
 
 Work done for Pembina and for the CPKC capstone is employer-owned. The
-experience section carries outcomes and scope — the same level of detail as a
-résumé — and is marked "employer-owned, outcomes only, no internals". There is
-no source, no architecture detail, and no client data for those roles, and
-there should never be. Case studies exist only for projects I own outright.
+experience section carries outcomes and scope, the same level of detail as a
+résumé, and says so once at the top. There is no source, no architecture detail,
+and no client data for those roles, and there should never be. Case studies
+exist only for projects I own outright.
 
 ---
 
 ## Accessibility and performance notes
 
-- No runtime JS dependencies. The whole bundle is ~44 KB (17 KB gzipped).
-- The WebGL field degrades three ways: no WebGL2 falls back to the CSS
-  gradient, `prefers-reduced-motion` draws one static frame, and scrolling the
-  hero offscreen stops the render loop entirely.
-- All motion is `IntersectionObserver` + `rAF`. No scroll handlers doing layout
-  reads.
-- `prefers-reduced-motion` collapses every transition to ~0s and resolves
-  reveals to their final state rather than leaving content invisible.
+- No runtime JS dependencies: about 13 KB of script, 6 KB gzipped.
+- The contour map settles in 3.5 seconds and stops. `prefers-reduced-motion`
+  skips to the settled frame, and without WebGL2 there are simply no lines.
+- Nothing is hidden until scrolled to, so printing and page capture work.
+- Every text colour is at least 4.5:1 on its background, in both themes.
 - Demo input is escaped before it reaches `innerHTML`; site copy is trusted.

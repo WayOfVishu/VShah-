@@ -1,0 +1,22 @@
+{
+  "name": "vihangshah-ca",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // worker.js picks the page by hostname, so it has to run before the files.
+    "run_worker_first": true,
+    "not_found_handling": "404-page"
+  },
+  // Cloudflare creates the DNS record and certificate for each of these.
+  // To redirect another name to home, add a line here.
+  "routes": [
+    { "pattern": "home.vihangshah.ca", "custom_domain": true },
+    { "pattern": "projects.vihangshah.ca", "custom_domain": true },
+    { "pattern": "vihangshah.ca", "custom_domain": true },
+    { "pattern": "www.vihangshah.ca", "custom_domain": true }
+  ]
+}

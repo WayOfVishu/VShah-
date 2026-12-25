@@ -1,22 +1,18 @@
 {
   "name": "Vihang Shah",
-  "callsign": "VShah",
   "title": "ML / Data Platform Engineer",
-  "subtitle": "Software Engineering & Business double major, Dec 2026",
+  "subtitle": "Software Engineering & Business dual degree, Dec 2026",
   "location": "Calgary, AB",
-  "timezone": "America/Edmonton",
-  "email": "shahvihang02@gmail.com",
-  "summary": "I build the layer between raw data and the thing that acts on it. Enterprise ingestion frameworks that moved a million records a source, an edge inference pipeline that ran on a Raspberry Pi, and a SQL warehouse rebuild that took a multi-year manual workflow down to a scheduled job. Currently looking for Machine Learning Engineering, ML Ops, or Data Platform Engineering roles.",
-  "seeking": ["Machine Learning Engineering", "ML Ops", "Data Platform Engineering"],
+  "email": "vihang@vihangshah.ca",
+  "summary": "I build the layer between raw data and the thing that acts on it: ingestion pipelines at 1M+ records a source, a vision model on a Raspberry Pi, and a SQL warehouse that replaced a multi-year manual workflow. Looking for machine learning, MLOps, or data platform roles.",
+  "about": [
+    "I studied software engineering and business together at the University of Calgary. I joined Pembina as an SAP intern in 2024, was kept on as a data analyst, and returned in 2026 to build its Fivetran ingestion pipelines.",
+    "For my capstone with CPKC, I led computer vision on a railway signal classifier that runs on a Raspberry Pi. Outside work I build my own tools, starting with the app that runs my job search."
+  ],
+  "seeking": ["Machine Learning Engineering", "MLOps", "Data Platform Engineering"],
   "links": [
     { "label": "GitHub",   "handle": "WayOfVishu",   "url": "https://github.com/WayOfVishu",            "icon": "github" },
-    { "label": "LinkedIn", "handle": "Vihang-Shah",  "url": "https://linkedin.com/in/shahvihang02",     "icon": "linkedin" },
-    { "label": "Email",    "handle": "shahvihang02@gmail.com", "url": "mailto:shahvihang02@gmail.com",  "icon": "mail" }
-  ],
-  "metrics": [
-    { "value": 10000000, "display": "10M+", "label": "Records ingested",  "caption": "per source, production Fivetran pipelines", "format": "compact" },
-    { "value": 40,       "display": "40%",  "label": "Faster BW/4HANA",   "caption": "across 10+ tuned data models",             "format": "percent" },
-    { "value": 6,        "display": "6-fig","label": "Annual savings",    "caption": "from one automated SAP workflow",          "format": "literal" },
-    { "value": 100,      "display": "100+", "label": "Enterprise users",  "caption": "served monthly by an internal RAG agent",  "format": "plus" }
+    { "label": "LinkedIn", "handle": "shahvihang02", "url": "https://www.linkedin.com/in/shahvihang02/", "icon": "linkedin" },
+    { "label": "Email",    "handle": "vihang@vihangshah.ca", "url": "mailto:vihang@vihangshah.ca",  "icon": "mail" }
   ]
 }

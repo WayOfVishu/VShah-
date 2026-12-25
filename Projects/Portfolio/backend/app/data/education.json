@@ -4,15 +4,15 @@
       "school": "University of Calgary",
       "credential": "Software Engineering",
       "location": "Calgary, AB",
-      "end": "12/2026",
-      "notes": ["Dean's List (2020 - 2022)", "Alexander Rutherford & Jason Lang Scholarship"]
+      "end": "2026-12",
+      "notes": ["Dean's List (2020–2022)", "Alexander Rutherford & Jason Lang Scholarship"]
     },
     {
       "school": "University of Calgary",
       "credential": "General Business",
       "location": "Calgary, AB",
-      "end": "12/2024",
-      "notes": ["Combined double major with Software Engineering"]
+      "end": "2026-12",
+      "notes": ["Dual degree with Software Engineering"]
     }
   ],
   "notable": [

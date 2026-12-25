@@ -1,26 +1,23 @@
 [
   {
     "slug": "jobs-workbench",
-    "codename": "JOBS.WORKBENCH",
     "name": "Jobs Web App",
     "tagline": "A local job-search workbench that discovers, ranks, tailors, and tracks.",
     "status": "active",
-    "statusLabel": "Shipped / actively used",
-    "year": "2026",
+    "statusLabel": "In use",
     "order": 1,
-    "featured": true,
-    "summary": "One Express server over one SQLite file. It pulls entire public job boards through 11 connectors, puts every posting through five hard gates, scores what survives against a stated location and role preference mix, tailors a resume against the ones I approve, and logs every application I send. No cloud services, no scheduler: it runs when I run it.",
+    "summary": "One Express server over one SQLite file. It pulls entire public job boards through 11 connectors, puts every posting through five hard gates, scores what survives against a stated location and role preference mix, tailors a resume against the ones I approve, and logs every application I send. No cloud services: it runs on my own machine, on demand or once a day on a schedule.",
     "stack": ["Node.js", "Express", "SQLite", "Playwright", "Fuse.js", "Vanilla JS"],
     "metrics": [
       { "display": "2,908", "label": "postings from one run over six companies" },
       { "display": "11", "label": "board connectors (Greenhouse, Lever, Ashby, Workday)" },
-      { "display": "441", "label": "real postings used to validate the remote classifier" },
-      { "display": "12", "label": "unit-tested modules" }
+      { "display": "441", "label": "real postings used to validate the remote classifier" }
     ],
-    "links": [{ "label": "Source", "url": "https://github.com/WayOfVishu/VShah-", "kind": "repo" }],
+    "links": [{ "label": "Source", "url": "https://github.com/WayOfVishu/VShah-/tree/main/Projects/Jobs-Web-App", "kind": "repo" }],
     "demo": "remote-classifier",
+    "corpus": { "total": 441, "remote": 317, "hybrid": 6, "usOnly": 2 },
     "caseStudy": {
-      "problem": "Job boards are optimized for the employer, not the applicant. Tier 1 connectors pull a company's entire public board, and a single run over six companies returned 2,908 postings, topped by \"TIG Welder (Starship), Starbase TX\". Volume is not the hard part. Deciding what is worth reading is.",
+      "problem": "Job boards are optimized for the employer, not the applicant. My connectors pull a company's entire public board, and a single run over six companies returned 2,908 postings, topped by \"TIG Welder (Starship), Starbase TX\". Volume is not the hard part. Deciding what is worth reading is.",
       "approach": [
         {
           "head": "Filter before you rank",
@@ -59,70 +56,73 @@
   },
   {
     "slug": "diagnostics-toolkit",
-    "codename": "SYS.DIAGNOSTICS",
     "name": "System & Network Diagnostics Toolkit",
-    "tagline": "A C++ telemetry engine, a Python orchestrator, and an LLM that explains the result in plain language.",
+    "tagline": "A C++ telemetry engine, a Go orchestrator, and an LLM that explains the result in plain language.",
     "status": "building",
     "statusLabel": "In progress",
-    "year": "2026",
     "order": 2,
-    "featured": true,
-    "summary": "A modular diagnostics tool built deliberately across a language boundary. A C++20 engine reads live system and memory telemetry and hosts an instrumented memory-bug sandbox; a Python layer runs network probes and drives the C++ binary as a subprocess; the merged telemetry goes to an LLM for a plain-language summary and recommendations.",
-    "stack": ["C++20", "CMake", "Python", "Gemini API", "pytest"],
-    "metrics": [
-      { "display": "3", "label": "layers across a process boundary" },
-      { "display": "0", "label": "third-party deps in the network probes" }
-    ],
-    "links": [{ "label": "Source", "url": "https://github.com/WayOfVishu/VShah-", "kind": "repo" }],
-    "demo": "diagnostics-readout",
+    "summary": "A command-line diagnostics tool split across a language boundary. A C++20 engine will read live system telemetry and host a memory-bug sandbox. A Go layer will run the network probes, drive the C++ binary, and send the merged result to an LLM for a plain-language summary. The build system, config, JSON contract, and report writer exist today. The engine, the probes, and the analysis are what I am writing now.",
+    "stack": ["C++20", "CMake", "GoogleTest", "Go", "Gemini API"],
+    "metrics": [],
+    "links": [{ "label": "Source", "url": "https://github.com/WayOfVishu/VShah-/tree/main/Projects/Hardware-Check", "kind": "repo" }],
+    "mockup": {
+      "caption": "Mockup of the finished report, with made-up numbers. The code that will produce it is still being written.",
+      "lines": [
+        "cpu load          18 %",
+        "memory total      32.0 GiB",
+        "memory available   2.1 GiB",
+        "disk available     410 GiB",
+        "ping 1.1.1.1      14 ms average",
+        "dns lookup        31 ms",
+        "port 443          open",
+        "",
+        "Memory is the bottleneck, not the network.",
+        "Close the largest process before chasing latency."
+      ]
+    },
     "caseStudy": {
       "problem": "Diagnostics output is written for the person who already knows what it means. Reading /proc gives you numbers; it does not tell you which number is the reason your machine is slow. I also wanted a real reason to write manual memory management, rather than a toy exercise with no consumer.",
       "approach": [
         {
           "head": "C++ for the part that should be C++",
-          "body": "The engine reads /proc directly into a SystemSnapshot and emits JSON on stdout. It also hosts a deliberately instrumented memory-bug sandbox with raw pointer demos, which is the actual learning core of the project rather than an afterthought."
+          "body": "The engine reads /proc into one snapshot struct and emits JSON on stdout. It also hosts a deliberately buggy memory sandbox built on raw pointers, to be proven unsafe with AddressSanitizer and Valgrind and then rewritten with smart pointers. That sandbox is the learning core of the project."
         },
         {
-          "head": "Python for orchestration",
-          "body": "The netdiag layer runs ping, DNS, and port-scan probes and drives the C++ binary as a subprocess, merging both halves into a single telemetry payload."
+          "head": "Go for orchestration",
+          "body": "The Go layer owns ping, DNS, and port checks, runs the C++ binary as a subprocess, and merges both halves into one payload. It replaced an earlier Python layer in December 2026."
         },
         {
-          "head": "Standard library only, on purpose",
-          "body": "The network probes use nothing but socket, subprocess, and time. Pulling in scapy or raw sockets would have dragged privilege requirements into a project that explicitly scoped them out."
+          "head": "Standard library only for the probes",
+          "body": "Packet libraries would have dragged raw sockets and elevated privileges into a project that explicitly scoped them out."
         },
         {
           "head": "The LLM is the last mile, not the product",
-          "body": "A structured prompt turns merged telemetry into a summary, likely causes, and fixes. The analysis layer sits behind the data layer, so the tool still produces a full report when the API is unavailable."
+          "body": "Analysis sits behind the data layer, and a flag skips it entirely, so the telemetry has to be useful without an API key."
         }
       ],
       "results": [
-        "Repo scaffolding plus both the trivial-plumbing and beyond-baseline pieces are built.",
-        "Core C++ memory management and networking modules are the current open work.",
-        "Scoped into session-sized steps at a 3-4 hour/week pace, tracked in a weekly plan."
+        "Built: the CMake setup, config, JSON contract, report writer, and command-line flags.",
+        "Being written: the /proc reader, the memory sandbox, the network probes, and the analysis step."
       ],
       "learned": [
-        "Choosing a subprocess boundary over bindings kept both languages idiomatic and made the C++ side independently testable.",
+        "A subprocess boundary beats bindings here: it kept both languages idiomatic and let the orchestrator change language without touching the C++.",
         "Writing the charter before the code is what kept the scope from drifting into a monitoring platform."
       ]
     }
   },
   {
     "slug": "stocks-forecaster",
-    "codename": "STOCKS.FORECAST",
     "name": "Stocks Forecaster",
-    "tagline": "An ML forecasting model, served live from this site's own backend.",
+    "tagline": "A 30-day equity forecast built from prices, the wider market, and the news.",
     "status": "planned",
-    "statusLabel": "Next up",
-    "year": "2026",
+    "statusLabel": "Designed, not built yet",
     "order": 3,
-    "featured": false,
-    "summary": "A time-series forecasting model over equities data, trained offline and served through a FastAPI inference endpoint. This portfolio runs a Python backend partly so this model has somewhere to live: the demo here will call the real thing, not a recording of it.",
-    "stack": ["Python", "scikit-learn", "pandas", "FastAPI"],
+    "summary": "Three datasets feed one model: five years of a stock's own prices, the indices it moves with, and a language model's read of everything written about it, scored rather than left as raw text.",
+    "stack": ["Python", "pandas", "scikit-learn", "FastAPI"],
     "metrics": [],
-    "links": [],
-    "demo": null,
+    "links": [{ "label": "Source", "url": "https://github.com/WayOfVishu/VShah-/tree/main/Projects/Stocks", "kind": "repo" }],
     "caseStudy": {
-      "problem": "Placeholder, to fill in as the model takes shape: what question the forecast answers, over what horizon, and what baseline it has to beat to be worth anything.",
+      "problem": "Validation, not modelling. A random train/test split on time series makes every naive stock model look brilliant and be worthless, so every input is pinned to an as-of date and the model only ever sees what was knowable that day.",
       "approach": [],
       "results": [],
       "learned": []
@@ -130,21 +130,17 @@
   },
   {
     "slug": "lol-build-suggestor",
-    "codename": "LOL.DRAFTER",
     "name": "League of Legends Build Suggestor",
-    "tagline": "Matchup-specific and rank-specific item builds, not the one build the whole ladder copies.",
+    "tagline": "Item builds for the matchup you are in, not the one build everybody copies.",
     "status": "planned",
-    "statusLabel": "Next up",
-    "year": "2026",
+    "statusLabel": "Designed, not built yet",
     "order": 4,
-    "featured": false,
-    "summary": "Build recommenders mostly report what is popular, which collapses every matchup into one answer and every rank into the same answer. This one conditions on both: what to build into this specific opponent, at your specific rank, where the game is genuinely played differently.",
-    "stack": ["Python", "Riot API", "pandas", "FastAPI"],
+    "summary": "Neural networks trained on ranked matches predict who wins, then rank item options for one champion against one opponent. Each network has to beat a logistic-regression floor to stay.",
+    "stack": ["Python", "PyTorch", "SQLite", "Riot API", "FastAPI"],
     "metrics": [],
-    "links": [],
-    "demo": null,
+    "links": [{ "label": "Source", "url": "https://github.com/WayOfVishu/VShah-/tree/main/Projects/League-ML", "kind": "repo" }],
     "caseStudy": {
-      "problem": "Popularity is not advice. A build with a high global win rate can be the wrong build into a specific matchup, and a build that dominates in Challenger can be unplayable in Gold, where the game has different pacing. Conditioning on matchup and rank at the same time splits the data thin, and handling that split well is the actual problem.",
+      "problem": "Popularity is not advice. A build with a high overall win rate can be the wrong build into a specific opponent, and conditioning on the matchup splits the data thin. Handling that split well is the actual problem.",
       "approach": [],
       "results": [],
       "learned": []
