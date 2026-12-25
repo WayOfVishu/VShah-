@@ -1,15 +1,15 @@
 {
   "name": "Vihang Shah",
-  "title": "ML / Data Platform Engineer",
-  "subtitle": "Software Engineering & Business dual degree, Dec 2026",
+  "title": "Data Engineer | ML Engineer & MLOps | Software Eng. + Business @ UCalgary",
+  "subtitle": "Degrees in Software Engineering and Business, completed December 2026",
   "location": "Calgary, AB",
   "email": "vihang@vihangshah.ca",
-  "summary": "I build the layer between raw data and the thing that acts on it: ingestion pipelines at 1M+ records a source, a vision model on a Raspberry Pi, and a SQL warehouse that replaced a multi-year manual workflow. Looking for machine learning, MLOps, or data platform roles.",
+  "summary": "I build the layer between raw data and the thing that acts on it: ingestion pipelines at 1M+ records a source, a vision model on a Raspberry Pi, and a SQL warehouse that replaced a multi-year manual workflow. Looking for data engineering, ML engineering and MLOps, or software engineering roles.",
   "about": [
-    "I studied software engineering and business together at the University of Calgary. I joined Pembina as an SAP intern in 2024, was kept on as a data analyst, and returned in 2026 to build its Fivetran ingestion pipelines.",
+    "I hold degrees in software engineering and business from the University of Calgary, both completed in December 2026. I joined Pembina as an SAP intern in 2024, was kept on as a data analyst, and returned in 2026 to build its Fivetran ingestion pipelines.",
     "For my capstone with CPKC, I led computer vision on a railway signal classifier that runs on a Raspberry Pi. Outside work I build my own tools, starting with the app that runs my job search."
   ],
-  "seeking": ["Machine Learning Engineering", "MLOps", "Data Platform Engineering"],
+  "seeking": ["Data Engineering", "ML Engineering & MLOps", "Software Engineering"],
   "links": [
     { "label": "GitHub",   "handle": "WayOfVishu",   "url": "https://github.com/WayOfVishu",            "icon": "github" },
     { "label": "LinkedIn", "handle": "shahvihang02", "url": "https://www.linkedin.com/in/shahvihang02/", "icon": "linkedin" },
