@@ -1,10 +1,23 @@
 {
   "name": "Vihang Shah",
-  "title": "Data Engineer | ML Engineer & MLOps | Software Eng. + Business @ UCalgary",
-  "subtitle": "Degrees in Software Engineering and Business, completed December 2026",
+  "title": "Data and ML engineer",
+  "subtitle": "BSc in Software Engineering and BComm, completed December 2026",
   "location": "Calgary, AB",
   "email": "vihang@vihangshah.ca",
-  "summary": "I build the layer between raw data and the thing that acts on it: ingestion pipelines at 1M+ records a source, a vision model on a Raspberry Pi, and a SQL warehouse that replaced a multi-year manual workflow. Looking for data engineering, ML engineering and MLOps, or software engineering roles.",
+  "summary": "I build the layer between raw data and the thing that acts on it: ingestion pipelines at 1M+ records a source and a vision model on a Raspberry Pi.",
+  "availability": {
+    "start": "One week after signing",
+    "where": "On site in Calgary or Red Deer, remote anywhere in Canada",
+    "eligibility": "Authorized to work in Canada"
+  },
+  "proof": [
+    { "org": "Pembina Pipeline Corporation", "outcome": "Six-figure annual operational savings",
+      "how": "from automating a multi-year manual workflow",
+      "at": "pembina-sap-analyst" },
+    { "org": "CPKC Railroad, computer vision capstone", "outcome": "Near-zero false positives in field simulation",
+      "how": "for a railway signal classifier",
+      "at": "cpkc-capstone" }
+  ],
   "about": [
     "I hold degrees in software engineering and business from the University of Calgary, both completed in December 2026. I joined Pembina as an SAP intern in 2024, was kept on as a data analyst, and returned in 2026 to build its Fivetran ingestion pipelines.",
     "For my capstone with CPKC, I led computer vision on a railway signal classifier that runs on a Raspberry Pi. Outside work I build my own tools, starting with the app that runs my job search."

@@ -38,7 +38,7 @@
       ],
       "deepDive": {
         "head": "The hybrid problem",
-        "body": "Plenty of postings say \"Remote\" in the location field and \"three days a week in the office\" in the description. Only the description can settle it, so it gets the deciding vote. But the obvious implementation is wrong: a bare match on the word hybrid disqualified all 37 of one employer's genuinely-remote-in-Canada postings, on the strength of a single boilerplate sentence that describes the company, not the job. So the word only counts when it is attached to the role (\"hybrid role\", \"position is hybrid\", \"hybrid (3 days in office)\") or when it appears in the location field, which is the employer's structured statement about this posting. For the same reason a bare \"onsite\" is not a signal at all, since it shows up constantly in unrelated senses like onsite customer visits.",
+        "body": "Plenty of postings say \"Remote\" in the location field and \"three days a week in the office\" in the description. Only the description can settle it, so it gets the deciding vote. But the obvious implementation is wrong: a bare match on the word hybrid disqualified all 37 of one employer's genuinely-remote-in-Canada postings, on the strength of a single boilerplate sentence that describes the company, not the job. So the word only counts when it is attached to the role (\"hybrid role\", \"position is hybrid\", \"hybrid (3 days in office)\") or when it appears in the location field, which is the employer's structured statement about this posting. For the same reason a bare \"onsite\" is not a signal at all, since it shows up constantly in unrelated senses like onsite customer visits. It counts when the posting gives a number of days per week, or says it about the role.",
         "result": "Measured against 441 real postings from six Canadian employers: 325 claimed remote, 317 were genuinely remote-in-Canada, 6 were hybrid roles in Toronto, and 2 were US-fenced."
       },
       "results": [
@@ -59,7 +59,7 @@
     "name": "System & Network Diagnostics Toolkit",
     "tagline": "A C++ telemetry engine, a Go orchestrator, and an LLM that explains the result in plain language.",
     "status": "building",
-    "statusLabel": "Coding now",
+    "statusLabel": "In progress",
     "order": 2,
     "summary": "A command-line diagnostics tool split across a language boundary. A C++20 engine will read live system telemetry and host a memory-bug sandbox. A Go layer will run the network probes, drive the C++ binary, and send the merged result to an LLM for a plain-language summary. The build system, config, JSON contract, and report writer exist today. The engine, the probes, and the analysis are what I am writing now.",
     "stack": ["C++20", "CMake", "GoogleTest", "Go", "Gemini API"],
@@ -115,7 +115,7 @@
     "name": "Stocks Forecaster",
     "tagline": "A 30-day equity forecast built from prices, the wider market, and the news.",
     "status": "planned",
-    "statusLabel": "Framework set, up next",
+    "statusLabel": "Planned",
     "order": 3,
     "summary": "Three datasets feed one model: five years of a stock's own prices, the indices it moves with, and a language model's read of everything written about it, scored rather than left as raw text.",
     "stack": ["Python", "pandas", "scikit-learn", "FastAPI"],
@@ -133,7 +133,7 @@
     "name": "League of Legends Build Suggestor",
     "tagline": "Item builds for the matchup you are in, not the one build everybody copies.",
     "status": "planned",
-    "statusLabel": "Framework set, up next",
+    "statusLabel": "Planned",
     "order": 4,
     "summary": "Neural networks trained on ranked matches predict who wins, then rank item options for one champion against one opponent. Each network has to beat a logistic-regression floor to stay.",
     "stack": ["Python", "PyTorch", "SQLite", "Riot API", "FastAPI"],

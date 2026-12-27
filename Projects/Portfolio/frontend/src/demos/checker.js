@@ -15,10 +15,10 @@ const ICON = {
 };
 
 /** The matched phrase with a little context on either side. */
-function snippet(text, { start, end }, against, pad = 44) {
+function snippet(text, { start, end, ignored }, against, pad = 44) {
   const from = Math.max(0, start - pad);
   const to = Math.min(text.length, end + pad);
-  const body = highlight(text.slice(from, to), [{ start: start - from, end: end - from, against }]);
+  const body = highlight(text.slice(from, to), [{ start: start - from, end: end - from, against, ignored }]);
   return `${from > 0 ? '…' : ''}${body}${to < text.length ? '…' : ''}`;
 }
 
@@ -66,7 +66,7 @@ export function checkerHtml({ editable = false } = {}) {
   const first = SAMPLES[0];
   const result = classify(first);
   const verdict = `<div data-role="verdict" role="status">${verdictHtml(result)}</div>`;
-  const note = `<p class="sample-note" data-role="note">${esc(first.note)}</p>`;
+  const note = `<p class="sample-note" data-role="note" role="status">${esc(first.note)}</p>`;
 
   if (!editable) {
     return `

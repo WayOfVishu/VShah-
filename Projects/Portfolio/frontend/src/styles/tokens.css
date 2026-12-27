@@ -40,13 +40,13 @@
   /* Chart fills: larger areas than text, so a deeper step at night. */
   --chart-yes: light-dark(#1c4fc4, #5b8def);
   --chart-no: light-dark(#ab2a1c, #e8604c);
-  --chart-rest: light-dark(#c6d2d8, #2b404e);
+  --chart-rest: light-dark(#9aabb5, #48626f);
 
   /* One variable family. Width does the work a second typeface would. */
   --font: 'Archivo', 'Segoe UI', system-ui, sans-serif;
   --mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, monospace;
 
-  --t-hero: clamp(3.25rem, 9vw, 6.75rem);
+  --t-hero: clamp(3.25rem, 9vw, 6rem);
   --t-h1: clamp(2.5rem, 6vw, 4.25rem);
   --t-h2: clamp(1.75rem, 3.4vw, 2.5rem);
   --t-h3: 1.25rem;

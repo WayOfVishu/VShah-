@@ -1,41 +1,37 @@
 [
   {
     "group": "Data Engineering",
-    "items": [
-      { "name": "Fivetran Connector SDK", "where": "Pembina: modular connector framework" },
-      { "name": "Databricks", "where": "Pembina: Fivetran-to-Databricks pipeline" },
-      { "name": "ETL pipelines", "where": "Pembina: SAP warehouse extraction, 4 production connectors" },
-      { "name": "REST APIs", "where": "Pembina connectors, Jobs Web App" }
+    "items": ["Fivetran Connector SDK", "Databricks", "ETL pipelines", "REST APIs"],
+    "used": [
+      { "label": "Pembina (data engineering)", "at": "pembina-doe" },
+      { "label": "Jobs Web App", "at": "projects" }
     ],
     "also": ["Airflow", "dbt"]
   },
   {
-    "group": "Machine Learning & MLOps",
-    "items": [
-      { "name": "LLM agents and orchestration", "where": "Pembina: tag automation and an internal RAG agent" },
-      { "name": "YOLOv8", "where": "CPKC capstone: real-time signal classification" },
-      { "name": "OpenCV", "where": "CPKC capstone: 6-stage image pipeline" },
-      { "name": "Edge inference", "where": "CPKC capstone: Raspberry Pi 4" }
+    "group": "Machine Learning",
+    "items": ["LLM agents and orchestration", "YOLOv8", "OpenCV", "edge inference"],
+    "used": [
+      { "label": "Pembina (data engineering)", "at": "pembina-doe" },
+      { "label": "Pembina (SAP)", "at": "pembina-sap-analyst" },
+      { "label": "CPKC capstone", "at": "cpkc-capstone" }
     ],
-    "also": ["Model optimization", "scikit-learn", "TensorFlow"]
+    "also": ["model optimization", "scikit-learn", "TensorFlow"]
   },
   {
     "group": "Cloud & Infrastructure",
-    "items": [
-      { "name": "Kubernetes", "where": "Pembina: DataHub lineage proof of concept" },
-      { "name": "Git", "where": "Every project on this site" }
-    ],
+    "items": ["Kubernetes", "Git"],
+    "used": [{ "label": "Pembina (data engineering)", "at": "pembina-doe" }],
     "also": ["Docker", "Azure PostgreSQL", "SAP Business Data Cloud"]
   },
   {
     "group": "Languages",
-    "items": [
-      { "name": "Python", "where": "Pembina, CPKC capstone" },
-      { "name": "SQL", "where": "Pembina: SAP BW/4HANA and warehousing" },
-      { "name": "JavaScript", "where": "Pembina analytics widgets, Jobs Web App, this site" },
-      { "name": "SAP ABAP", "where": "Pembina" },
-      { "name": "C++", "where": "Diagnostics toolkit, in progress" }
+    "items": ["Python", "SQL", "JavaScript", "SAP ABAP"],
+    "used": [
+      { "label": "Pembina (SAP)", "at": "pembina-sap-analyst" },
+      { "label": "CPKC capstone", "at": "cpkc-capstone" },
+      { "label": "Jobs Web App", "at": "projects" }
     ],
-    "also": []
+    "also": ["C++ (diagnostics toolkit, in progress)"]
   }
 ]
