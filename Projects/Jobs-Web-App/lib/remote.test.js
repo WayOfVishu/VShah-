@@ -70,6 +70,39 @@ test('an incidental "onsite" does not make a remote job hybrid', () => {
   assert.equal(r.qualifies, true);
 });
 
+test("a stated number of days on site is an office job, whatever the location says", () => {
+  for (const description of [
+    "On-site in Calgary 5 days per week.",
+    "Three days a week in the office.",
+    "In office three days per week.",
+    "You will work onsite 4 days/week.",
+    "Two days in-office each week.",
+    "This role is on-site, based out of Toronto.",
+    "This role is 100% in-person.",
+  ]) {
+    assert.equal(isTrulyRemote(job("Remote", description)), false, description);
+  }
+});
+
+test("days per week that are not about an office do not count", () => {
+  for (const description of [
+    "Our on-site gym is open 7 days a week.",
+    "Our onsite cafeteria serves lunch 5 days a week.",
+    "Onsite at customer sites 2 days a week.",
+    "Support onsite customer deployments 2 days per week.",
+    "You will work 5 days per week from home.",
+  ]) {
+    assert.equal(isTrulyRemote(job("Remote", description)), true, description);
+  }
+});
+
+test("a few remote weeks a year do not make an office job fully remote", () => {
+  const perk = "We work three days per week in the office. As a perk, we also have up to four weeks per year of fully remote work!";
+  assert.equal(classifyRemote(job("New York, NY", perk)).claimsRemote, false);
+  assert.equal(isTrulyRemote(job("Remote", perk)), false);
+  assert.equal(isTrulyRemote(job("New York, NY", "This role is fully remote.")), true);
+});
+
 test('an explicit "100% remote" outranks a stray mention of hybrid', () => {
   // A company describing its general hybrid policy in boilerplate should not
   // flip a role the posting calls fully remote.

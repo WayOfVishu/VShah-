@@ -38,6 +38,9 @@ export function classify({ location = '', description = '' }) {
   const headerHybrid = /\bhybrid\b/i.exec(location);
   const hybridHit = headerHybrid || firstHit(P.HYBRID_SIGNALS, beforeDisclaimer(description));
 
+  // Said, but not about the job. Shown so a reader can see it was not missed.
+  const bareHybrid = !hybridHit && /\bhybrid\b/i.exec(description);
+
   const scopePatterns = SCOPE_PATTERNS[scope] || [];
 
   const gates = [
@@ -52,14 +55,18 @@ export function classify({ location = '', description = '' }) {
       evidence: claimsHit ? evidence(claimsHit, 'location') : evidence(fullyHit, 'description'),
     },
     {
-      label: 'Not secretly hybrid',
+      label: 'No time on site needed',
       passed: !isHybrid,
       detail: isHybrid
         ? 'This is said about the role itself.'
         : hybridHit
           ? 'It mentions hybrid, but also says fully remote, which wins.'
-          : 'Nothing ties the word "hybrid" to the role itself.',
-      evidence: evidence(hybridHit, headerHybrid ? 'location' : 'description'),
+          : bareHybrid
+            ? 'It says "hybrid", but not about the job.'
+            : 'Nothing in the posting asks for it.',
+      evidence: bareHybrid
+        ? { ...evidence(bareHybrid, 'description'), ignored: true }
+        : evidence(hybridHit, headerHybrid ? 'location' : 'description'),
     },
     {
       label: 'Not limited to the US',
@@ -74,7 +81,7 @@ export function classify({ location = '', description = '' }) {
   const [verdict, headline] = qualifies
     ? ['remote', 'Really remote']
     : isHybrid
-      ? ['hybrid', 'Not remote: the job is hybrid']
+      ? ['hybrid', `Not remote: the job ${/hybrid/i.test(hybridHit) ? 'is hybrid' : 'needs you on site'}`]
       : !claimsRemote
         ? ['not-remote', 'Not remote']
         : ['us-only', 'Remote, but only from the US'];
@@ -85,14 +92,14 @@ export function classify({ location = '', description = '' }) {
 /** Worked examples, each chosen because it breaks a naive implementation. */
 export const SAMPLES = [
   {
-    label: 'The boilerplate trap',
-    note: '"Hybrid" here describes the company, not the job. Matching the bare word wrongly rejected all 37 of one employer\'s remote roles.',
+    label: 'Hybrid team',
+    note: '"Hybrid" describes the team, not the job, so the app reads it and ignores it.',
     location: 'Remote - Canada',
     description:
       'We are looking for a Machine Learning Engineer to join our data platform team. You will own ingestion pipelines end to end.\n\nWe are a hybrid team with over 1,500 employees across North America.',
   },
   {
-    label: 'Genuinely hybrid',
+    label: 'Hybrid job',
     note: 'The location field says remote. The description overrules it.',
     location: 'Remote',
     description:
@@ -100,13 +107,13 @@ export const SAMPLES = [
   },
   {
     label: 'US only',
-    note: 'Remote, but closed to me in practice: from Canada it needs a TN visa.',
-    location: 'Remote - US',
+    note: 'The location field says remote. The description limits it to people living in the US.',
+    location: 'Remote',
     description: 'Fully remote within the United States. Must reside in the United States.',
   },
   {
-    label: 'The pronoun trap',
-    note: 'Lowercase "us" is a pronoun, not a country. Case-sensitive matching saves this one.',
+    label: 'With "us"',
+    note: 'Lowercase "us" means the team, not the country, so the app matches capital letters.',
     location: 'Remote',
     description: 'Remote - come build great things with us. Open to applicants across Canada.',
   },

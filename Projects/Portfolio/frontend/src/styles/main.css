@@ -18,7 +18,7 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 /* Not on phones: closing the menu there cancels a smooth scroll midway. */
-@media (prefers-reduced-motion: no-preference) and (min-width: 641px) {
+@media (prefers-reduced-motion: no-preference) and (min-width: 701px) {
   html { scroll-behavior: smooth; }
 }
 
@@ -40,7 +40,8 @@ h2 { font-size: var(--t-h2); }
 h3 { font-size: var(--t-h3); font-weight: 650; }
 h4 { font-size: var(--t-body); font-weight: 650; }
 
-p { margin: 0; max-width: 68ch; text-wrap: pretty; }
+p { margin: 0; max-width: 60ch; }
+p, li, dd, figcaption { text-wrap: pretty; }
 ul, dl, dd, figure, blockquote { margin: 0; padding: 0; }
 ul { list-style: none; }
 strong { font-weight: 650; }
@@ -67,6 +68,9 @@ mark {
 }
 /* Underlined as well as red, so the difference survives without colour. */
 mark.against { background: var(--against); color: var(--ink); border-bottom: 2px solid var(--no); }
+
+/* Read, but it decided nothing: not evidence, so not yellow. */
+mark.ignored { background: none; color: inherit; padding-inline: 0; margin-inline: 0; text-decoration: underline dashed 2px var(--control); text-underline-offset: 0.25em; }
 
 /* ---------------------------------------------------------- primitives */
 
@@ -121,15 +125,10 @@ mark.against { background: var(--against); color: var(--ink); border-bottom: 2px
 .nav .shell { display: flex; align-items: center; flex-wrap: wrap; gap: 0 0.5rem; min-height: var(--nav-height); }
 .nav-brand { color: var(--ink); font-weight: 650; font-stretch: 112%; text-decoration: none; padding-block: 0.6rem; margin-right: auto; }
 
-/* The picker is a native select laid over the icon. No script, no picker. */
+/* No script, no picker. */
 .theme { display: none; }
-[data-theme] .theme { position: relative; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-right: -0.7rem; border-radius: var(--radius); }
-.theme svg { width: 1.375rem; height: 1.375rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
-.theme path { fill: currentColor; }
-.theme select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 1rem; }
+.theme select { cursor: pointer; font-size: 1rem; }
 .theme option { background: var(--sheet); color: var(--ink); }
-.theme:hover { background: var(--blue-tint); }
-.theme:has(:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; }
 
 #menu a {
   display: flex;
@@ -141,11 +140,36 @@ mark.against { background: var(--against); color: var(--ink); border-bottom: 2px
   text-decoration: none;
 }
 #menu a:hover { text-decoration: underline; }
-#menu a[aria-current] { font-weight: 650; box-shadow: inset 0 -3px var(--blue); }
+#menu a[aria-current] { box-shadow: inset 0 -3px var(--blue); }
 
-/* Wide screens: the popover is just a row of links. */
-@media (min-width: 641px) {
+.nav-toggle, .nav-email {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+  background: var(--sheet);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Wide screens: the popover is just a row of links. Below 700px they wrap. */
+@media (min-width: 701px) {
   .nav-toggle { display: none; }
+  .nav-email { margin-left: 1.25rem; }
+  .nav-email:hover { border-color: var(--blue); }
+  @media (width < 860px) { .nav-email { display: none; } } /* No room beside the links. */
+
+  /* The picker is a native select laid over the icon. */
+  [data-theme] .theme { position: relative; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: 0 -0.7rem 0 0.5rem; border-radius: var(--radius); }
+  .theme svg { width: 1.375rem; height: 1.375rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
+  .theme path { fill: currentColor; }
+  .theme span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .theme select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+  .theme:hover { background: var(--blue-tint); }
+  .theme:has(:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; }
+
   #menu {
     display: flex;
     position: static;
@@ -157,16 +181,24 @@ mark.against { background: var(--against); color: var(--ink); border-bottom: 2px
   }
 }
 /* Phones: the browser's own popover. Escape and tapping away both close it. */
-@media (max-width: 640px) {
-  [data-theme] .theme { margin-right: 0; }
-  .nav-toggle {
-    min-height: 2.75rem;
-    padding: 0 1.1rem;
-    border: 1px solid var(--control);
-    border-radius: var(--radius);
-    background: var(--sheet);
-    font-weight: 600;
+@media (width < 701px) {
+  .nav-toggle { min-width: 5rem; justify-content: center; } /* Menu and Close take the same room. */
+  @media (max-width: 360px) { .nav-toggle, .nav-email { padding-inline: 0.75rem; } .nav-toggle { min-width: 4.5rem; } }
+  .nav-email, .nav-email:hover { background: var(--blue); border-color: var(--blue); color: var(--sheet); }
+
+  /* Room for words here, so the picker gets a label and looks like a control. */
+  [data-theme] .theme {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0.5rem 0.9rem 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+    font-size: var(--t-lead);
+    font-weight: 500;
   }
+  .theme svg { display: none; }
+  .theme select { min-height: 2.75rem; padding: 0 0.75rem; border: 1px solid var(--control); border-radius: var(--radius); background: var(--sheet); color: inherit; }
   #menu {
     position: fixed;
     inset: var(--nav-height) 0 auto 0;
@@ -179,7 +211,7 @@ mark.against { background: var(--against); color: var(--ink); border-bottom: 2px
   }
   #menu::backdrop { background: rgb(0 0 0 / 0.45); inset: var(--nav-height) 0 0 0; }
   #menu a { min-height: 3.25rem; font-size: var(--t-lead); }
-  #menu a[aria-current] { box-shadow: inset 3px 0 var(--blue); }
+  #menu a[aria-current] { box-shadow: none; color: var(--blue); text-decoration: underline 2px; }
 }
 
 /* ---------------------------------------------------------------- hero */
@@ -198,12 +230,22 @@ mark.against { background: var(--against); color: var(--ink); border-bottom: 2px
 .hero .shell {
   display: grid;
   gap: 3rem clamp(2.5rem, 6vw, 5rem);
-  padding-block: clamp(3rem, 7vw, 5.5rem);
+  padding-block: clamp(2.5rem, 4vw, 3.5rem) clamp(3rem, 6vw, 4.5rem);
 }
 .hero h1 { font-size: var(--t-hero); font-weight: 700; font-stretch: 125%; line-height: 0.9; letter-spacing: -0.045em; margin-left: -0.04em; }
 .hero-role { margin-top: 1.75rem; font-size: 1.5rem; font-weight: 650; line-height: 1.25; }
 .hero-meta { margin-top: 0.35rem; color: var(--ink-2); }
+.hero-meta a { color: inherit; }
+.hero-proof { display: grid; gap: 0.75rem; margin-top: 1.5rem; }
+.hero-proof dt { font-weight: 650; }
+.hero-proof a { color: inherit; }
 .hero-summary { margin-top: 1.5rem; font-size: var(--t-lead); max-width: 52ch; }
+
+.hero-available { margin-top: 1rem; font-weight: 600; }
+
+.hero-links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: 0.5rem; }
+.hero-links a, .link-button { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.link-button { padding: 0; border: 0; background: none; color: var(--blue); text-decoration: underline; }
 
 .hero-demo {
   align-self: start;
@@ -220,7 +262,7 @@ mark.against { background: var(--against); color: var(--ink); border-bottom: 2px
 @media (min-width: 960px) {
   .hero .shell { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
 }
-@media (max-width: 959px) {
+@media (width < 960px) {
   #field { -webkit-mask-image: linear-gradient(transparent 35%, #000 70%); mask-image: linear-gradient(transparent 35%, #000 70%); }
 }
 
@@ -256,8 +298,17 @@ mark.against { background: var(--against); color: var(--ink); border-bottom: 2px
 .sample-note:empty { display: none; }
 
 /* Same height for every sample, so switching does not move the page. */
+.hero-demo .sample-note { min-height: 3.2em; }
 @media (min-width: 960px) {
   .hero-demo .posting { min-height: 12.5rem; }
+}
+@media (width < 960px) { .hero-demo .posting { min-height: 9.2rem; } }
+@media (max-width: 640px) {
+  .hero-demo .posting { min-height: 12.2rem; }
+}
+@media (max-width: 384px) {
+  .hero-demo .posting { min-height: 15.2rem; }
+  .hero-demo [data-role='verdict'] { min-height: 5.1rem; }
   .hero-demo .sample-note { min-height: 4.8em; }
 }
 
@@ -318,6 +369,8 @@ mark.against { background: var(--against); color: var(--ink); border-bottom: 2px
   .row { grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr); }
 }
 
+.section-note { max-width: none; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: var(--t-small); color: var(--ink-2); }
+
 .points { list-style: disc; padding-left: 1.15rem; }
 .points li { max-width: 66ch; }
 .points li::marker { color: var(--control); }
@@ -325,14 +378,8 @@ mark.against { background: var(--against); color: var(--ink); border-bottom: 2px
 
 .chips { display: flex; flex-wrap: wrap; gap: 0.15rem 1rem; font-size: var(--t-small); color: var(--ink-2); }
 
-.skills > div { padding-block: 0.65rem; border-top: 1px solid var(--line); }
-.skills > div:first-child { padding-top: 0; border-top: 0; }
-.skills > div:last-child { padding-bottom: 0; }
-.skills dt { font-weight: 600; }
-.skills dd { color: var(--ink-2); }
-@media (min-width: 641px) {
-  .skills > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 1.5rem; }
-}
+#skills .row { padding-block: 1.25rem; }
+#skills .row-body > * + * { margin-top: 0.25rem; }
 
 /* --------------------------------------------------------------- about */
 
@@ -354,6 +401,7 @@ mark.against { background: var(--against); color: var(--ink); border-bottom: 2px
 @media (min-width: 860px) { .feature { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
 
 .project-list { margin-top: clamp(2.5rem, 5vw, 4rem); }
+.project-list + .text-link { margin-top: 0.5rem; }
 .project-list li { display: grid; gap: 0.35rem 2rem; padding-block: 1.25rem; border-top: 1px solid var(--line); }
 .project-list .status { justify-self: start; margin: 0; font-size: var(--t-small); }
 @media (min-width: 860px) {
@@ -417,9 +465,19 @@ mark.against { background: var(--against); color: var(--ink); border-bottom: 2px
 .contact h2 { max-width: 16ch; font-size: var(--t-h1); line-height: 1.02; }
 .contact p { margin-top: 1.5rem; font-size: var(--t-lead); color: #cbd8df; max-width: 54ch; }
 .contact a { color: #fff; }
-.contact-email { display: inline-block; overflow-wrap: anywhere; margin-top: 1.5rem; padding-block: 0.35rem; font-size: clamp(1.2rem, 4.2vw, 2rem); font-weight: 650; }
+.contact-main { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 1.5rem; }
+.copy { min-height: 2.75rem; padding: 0.35rem 1rem; border: 1px solid #8fa5b2; border-radius: var(--radius); background: none; font-size: var(--t-small); font-weight: 600; }
+.copy:hover { border-color: #fff; }
+.contact-email { display: inline-block; overflow-wrap: anywhere; padding-block: 0.5rem; font-size: clamp(1.2rem, 4.2vw, 2rem); font-weight: 650; }
 .contact-links { display: flex; flex-wrap: wrap; gap: 0 2rem; margin-top: 1.25rem; }
 .contact-links a { display: flex; align-items: center; min-height: 2.75rem; }
+
+/* --------------------------------------------------------------- touch */
+
+@media (pointer: coarse) {
+  .project-list h3 a, .about dd a, .text-link { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .case summary { min-height: 2.75rem; }
+}
 
 /* ------------------------------------------------- preferences + print */
 
@@ -430,11 +488,11 @@ mark.against { background: var(--against); color: var(--ink); border-bottom: 2px
 @media print {
   body { display: block; }
   :root, :root[data-theme] { color-scheme: light; --ground: #fff; --t-body: 10.5pt; --t-lead: 11.5pt; --t-small: 9.5pt; --gap-section: 1.5rem; --t-hero: 32pt; --t-h1: 24pt; }
-  .nav, .skip-link, #field, .hero-demo, .demo, .actions, .case summary, .feature .corpus { display: none; }
+  .nav, .skip-link, #field, .copy, .hero-demo, .demo, .actions, .hero-links, .case summary, .feature .corpus { display: none; }
   .hero { border: 0; }
   .hero .shell { display: block; padding-block: 0; }
   .row { grid-template-columns: 1fr 2.6fr; gap: 1.5rem; padding-block: 0.9rem; }
-  .points li, .skills > div, .row-label, .contact { break-inside: avoid; }
+  .points li, #skills .row, .row-label, .contact { break-inside: avoid; }
   h2, h3, h4 { break-after: avoid; }
   mark { background: none; font-weight: 650; padding: 0; margin: 0; }
   .contact { background: none; color: var(--ink); padding-block: 1.5rem; }

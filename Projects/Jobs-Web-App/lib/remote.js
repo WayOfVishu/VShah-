@@ -27,13 +27,28 @@ const CLAIMS_REMOTE =
 // over a hybrid signal, on the theory that a posting saying "100% remote" and
 // also using the word "hybrid" somewhere is describing the company's other
 // roles or its general policy, not this job.
+//
+// The lookbehind skips a time-limited perk. Brex offers "up to four weeks per
+// year of fully remote work" on jobs that need three office days a week, and
+// that one sentence made every one of them count as fully remote.
 const FULLY_REMOTE = [
-  /\b(?:100%|fully|entirely|completely)\s*[- ]?\s*remote\b/i,
+  /(?<!\b(?:days?|weeks?|months?)\s+(?:(?:per|a|each)\s+year\s+)?(?:of\s+)?)\b(?:100%|fully|entirely|completely)\s*[- ]?\s*remote\b/i,
   /\bremote[- ]?first\b/i,
   /\bremote[- ]?only\b/i,
   /\bwork from anywhere\b/i,
   /\bpermanently remote\b/i,
 ];
+
+// Presence at a workplace with a weekly number attached: "on-site in Calgary 5
+// days per week", "three days a week in the office". The number is what
+// separates this from an incidental "onsite", and trips to customers are not an
+// office. A pattern may only bridge a place name between the two halves, so
+// "our on-site gym is open 7 days a week" does not match.
+const COUNT = "(?:\\d+|one|two|three|four|five)(?:\\s*(?:-|–|to|or)\\s*(?:\\d+|two|three|four|five))?";
+const DAYS = `${COUNT}\\s*(?:\\+\\s*)?days?`;
+const WEEKLY = `${DAYS}\\s*(?:(?:per|a|each|every|\\/)\\s*week|weekly)`;
+const ON_SITE = "(?:on[- ]?site|in[- ](?:the |our )?office|in[- ]person)(?!\\s+(?:at\\s+)?(?:customer|client))";
+const PLACE = "(?:\\s+(?:in|at|from)\\s+(?!customer|client)[\\w ,.'-]{2,40}?)?";
 
 // Signals that an office is actually expected. Deliberately specific: a bare
 // "onsite" is not here, because it shows up constantly in unrelated senses
@@ -57,6 +72,11 @@ const HYBRID_SIGNALS = [
   /\breturn[- ]to[- ]office\b/i,
   /\bbased\s+(?:in|out of)\s+(?:our|the)\s+[\w\s]{0,30}office\b/i,
   /\bexpected\s+to\s+be\s+on[- ]?site\b/i,
+  new RegExp(`\\b${ON_SITE}${PLACE}\\s*[,(:-]?\\s*(?:at least |a minimum of |minimum |about )?${WEEKLY}`, "i"),
+  new RegExp(`\\b${WEEKLY}\\s*(?:,\\s*)?(?:is |are |spent |working |work )?${ON_SITE}`, "i"),
+  new RegExp(`\\b${DAYS}\\s*${ON_SITE}\\b`, "i"),
+  /\b(?:role|position|job)\s+is\s+(?:on[- ]?site|in[- ]office|in[- ]person)\b/i,
+  /\b(?:fully|100%|entirely)\s+(?:on[- ]?site|in[- ]office|in[- ]person)\b/i,
   /\bon[- ]?site\s+presence\s+(?:is\s+)?required\b/i,
   /\brelocation\s+(?:is\s+)?required\b/i,
   /\bmust\s+(?:reside|live)\s+within\s+\d+\s*(?:km|kilometres|kilometers|miles)\b/i,

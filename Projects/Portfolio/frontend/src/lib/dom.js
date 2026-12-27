@@ -17,7 +17,8 @@ export function fmtMonth(value) {
 }
 
 /** Wrap character ranges of `text` in <mark>. Overlapping ranges merge, and a
- *  merged range counts against the posting if any part of it does. */
+ *  merged range counts against the posting if any part of it does. `ignored`
+ *  marks a phrase that was read but did not decide anything. */
 export function highlight(text, ranges) {
   const merged = [];
   for (const r of [...ranges].sort((a, b) => a.start - b.start)) {
@@ -25,12 +26,14 @@ export function highlight(text, ranges) {
     if (last && r.start <= last.end) {
       last.end = Math.max(last.end, r.end);
       last.against ||= r.against;
+      last.ignored &&= r.ignored;
     } else merged.push({ ...r });
   }
   let out = '';
   let at = 0;
-  for (const { start, end, against } of merged) {
-    out += `${esc(text.slice(at, start))}<mark${against ? ' class="against"' : ''}>${esc(text.slice(start, end))}</mark>`;
+  for (const { start, end, against, ignored } of merged) {
+    const cls = against ? ' class="against"' : ignored ? ' class="ignored"' : '';
+    out += `${esc(text.slice(at, start))}<mark${cls}>${esc(text.slice(start, end))}</mark>`;
     at = end;
   }
   return out + esc(text.slice(at));

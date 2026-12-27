@@ -11,11 +11,11 @@
     "domain": "Data Platform",
     "blurb": "Owned the company's first production Fivetran deployment, from connector framework design through pipeline health.",
     "highlights": [
-      { "tag": "AI Automation",  "text": "Architected a self-initiated Fivetran-to-Databricks pipeline with a self-service web app, enabling agentic Claude-driven tag automation on a scheduled routine." },
-      { "tag": "Framework",      "text": "Engineered a modular Fivetran connector framework in Python, consolidating per-source pipelines into a configurable system that cut onboarding and validation from days to hours.", "mark": "cut onboarding and validation from days to hours" },
-      { "tag": "Connectors",     "text": "Built 4 of 6 production ingestion pipelines with pagination, authentication, incremental sync, and high-volume ingestion of 1M+ records per source.", "mark": "1M+ records per source" },
-      { "tag": "Reliability",    "text": "Added retry handling for transient failures (HTTP 500s, expired 403 tokens) and state management for sync resumption; served as primary point of contact for pipeline health." },
-      { "tag": "Infra",          "text": "Contributed to a DataHub lineage POC on Kubernetes, stress-testing connection and memory limits and fixing real OOM failures at the pod and container config level." }
+      { "tag": "AI Automation",  "text": "Started and built a Fivetran-to-Databricks pipeline with a self-service web app, so a Claude agent can automate tagging on a schedule." },
+      { "tag": "Framework",      "text": "Cut onboarding and validation of a data source from days to hours with a reusable Fivetran connector framework in Python.", "mark": "Cut onboarding and validation of a data source from days to hours" },
+      { "tag": "Connectors",     "text": "Built 4 of 6 production ingestion pipelines, each handling 1M+ records per source.", "mark": "1M+ records per source" },
+      { "tag": "Reliability",    "text": "Made pipelines recover from failed requests and resume where they stopped. Main contact for pipeline health." },
+      { "tag": "Infra",          "text": "Stress-tested a DataHub data-lineage proof of concept on Kubernetes and fixed its out-of-memory failures." }
     ],
     "stack": ["Python", "Fivetran SDK", "Databricks", "Kubernetes", "DataHub", "SQL"]
   },
@@ -31,10 +31,10 @@
     "domain": "Edge ML",
     "blurb": "Led the computer vision workstream for a real-time railway signal classifier running on constrained edge hardware.",
     "highlights": [
-      { "tag": "Edge Pipeline",  "text": "Engineered an edge-based ML inference solution using YOLOv8 to classify signals in real time on a Raspberry Pi 4." },
-      { "tag": "Efficiency",     "text": "Cut inference invocations roughly 60–70% by gating the model behind MAD frame-difference change detection.", "mark": "Cut inference invocations roughly 60–70%" },
-      { "tag": "Reliability",    "text": "Eliminated false flashing detections with a 4-batch majority vote and strict alternating-sequence confirmation, reaching near-zero false positives in field simulation.", "mark": "near-zero false positives in field simulation" },
-      { "tag": "Preprocessing",  "text": "Built a 6-stage image pipeline (crop, denoise, sharpen, white balance, gamma, CLAHE) with objects precomputed at import time to hold down per-frame latency." }
+      { "tag": "Edge Pipeline",  "text": "Classified railway signals in real time on a Raspberry Pi 4 with YOLOv8." },
+      { "tag": "Efficiency",     "text": "Cut model runs roughly 60–70% by skipping frames where nothing changed.", "mark": "Cut model runs roughly 60–70%" },
+      { "tag": "Reliability",    "text": "Removed false flashing detections, reaching near-zero false positives in field simulation.", "mark": "near-zero false positives in field simulation" },
+      { "tag": "Preprocessing",  "text": "Built the OpenCV image clean-up step and kept its delay per frame low." }
     ],
     "stack": ["Python", "YOLOv8", "OpenCV", "Raspberry Pi 4"]
   },
@@ -51,10 +51,10 @@
     "note": "Retained and promoted from internship based on performance.",
     "blurb": "Took over a departed specialist's scope and rebuilt a multi-year manual workflow into an automated warehouse pipeline.",
     "highlights": [
-      { "tag": "Ownership",   "text": "Stepped up after a specialist's departure to independently design and implement a SQL data warehousing and extraction pipeline across SAP SCM and Finance, automating a multi-year manual workflow and delivering six-figure annual operational savings.", "mark": "six-figure annual operational savings" },
-      { "tag": "Optimization","text": "Improved SAP BW/4HANA model performance by 40% across 10+ models through query optimization, indexing, and execution plan tuning.", "mark": "by 40% across 10+ models" },
-      { "tag": "Automation",  "text": "Co-developed and deployed an internal LLM search agent using conversational RAG, now serving 100+ enterprise users monthly.", "mark": "100+ enterprise users monthly" },
-      { "tag": "Innovation",  "text": "Built 5+ interactive SAC widgets dynamically in JavaScript, configurable by chart type and theme." }
+      { "tag": "Ownership",   "text": "Took over when a specialist left and automated a multi-year manual workflow with a SQL data warehouse across SAP supply chain and finance, for six-figure annual operational savings.", "mark": "six-figure annual operational savings" },
+      { "tag": "Optimization","text": "Improved performance by 40% across 10+ SAP BW/4HANA models by tuning queries and indexes.", "mark": "by 40% across 10+ SAP BW/4HANA models" },
+      { "tag": "Automation",  "text": "Co-developed an internal AI search assistant (LLM with RAG), now serving 100+ enterprise users monthly.", "mark": "100+ enterprise users monthly" },
+      { "tag": "Innovation",  "text": "Built 5+ interactive JavaScript chart widgets for SAP Analytics Cloud." }
     ],
     "stack": ["SQL", "SAP BW/4HANA", "SAP ABAP", "JavaScript", "RAG"]
   },

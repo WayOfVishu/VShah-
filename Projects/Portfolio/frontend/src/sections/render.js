@@ -8,7 +8,6 @@ import { esc, fmtMonth } from '../lib/dom.js';
 import { checkerHtml } from '../demos/checker.js';
 
 const REPO = 'https://github.com/WayOfVishu/VShah-';
-const external = 'target="_blank" rel="noopener noreferrer"';
 
 /* -------------------------------------------------------------------- head */
 
@@ -26,7 +25,7 @@ export const renderHead = () => `<meta name="color-scheme" content="light dark" 
 
 const themePicker = `
   <label class="theme" title="Colour theme">
-    <span class="visually-hidden">Colour theme</span>
+    <span>Colour theme</span>
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z"/></svg>
     <select id="theme" autocomplete="off">
       <option value="system">System</option>
@@ -38,8 +37,8 @@ const themePicker = `
 function nav(profile, page, site) {
   const home = page === 'home' ? '' : site.home;
   const links = [
-    [page === 'projects' ? '#main' : site.projects, 'Projects', page === 'projects'],
     [`${home}#experience`, 'Experience'],
+    [page === 'projects' ? '#main' : `${home}#projects`, 'Projects', page === 'projects'],
     [`${home}#skills`, 'Skills'],
     [`${home}#about`, 'About'],
     ['#contact', 'Contact'],
@@ -54,12 +53,24 @@ function nav(profile, page, site) {
           ${links
             .map(([href, label, here]) => `<a href="${href}"${here ? ' aria-current="page"' : ''}>${label}</a>`)
             .join('')}
+          ${themePicker}
         </nav>
-        ${themePicker}
+        <a class="nav-email" href="mailto:${esc(profile.email)}">Email</a>
         <button class="nav-toggle" type="button" popovertarget="menu">Menu</button>
       </div>
     </header>`;
 }
+
+/** Hidden until main.js knows the browser can copy. */
+const copyButton = (email, cls) => `
+  <button class="${cls}" type="button" data-copy="${esc(email)}" hidden>Copy address</button>
+  <span class="visually-hidden" role="status"></span>`;
+
+const socialLinks = (profile) =>
+  profile.links
+    .filter((l) => l.icon !== 'mail')
+    .map((l) => `<li><a href="${esc(l.url)}">${esc(l.label)}</a></li>`)
+    .join('');
 
 function contact(profile) {
   const { seeking } = profile;
@@ -69,19 +80,21 @@ function contact(profile) {
         <h2>Hiring? Let's talk.</h2>
         <p>
           I'm looking for ${seeking.slice(0, -1).map(esc).join(', ')}, or ${esc(seeking.at(-1))} roles.
-          Email is the fastest way to reach me.
+          I can start ${lowerFirst(profile.availability.start)}. Email is the fastest way to reach me.
         </p>
-        <a class="contact-email" href="mailto:${esc(profile.email)}">${esc(profile.email)}</a>
+        <div class="contact-main">
+          <a class="contact-email" href="mailto:${esc(profile.email)}">${esc(profile.email)}</a>
+          ${copyButton(profile.email, 'copy')}
+        </div>
         <ul class="contact-links">
-          ${profile.links
-            .filter((l) => l.icon !== 'mail')
-            .map((l) => `<li><a href="${esc(l.url)}" ${external}>${esc(l.label)}</a></li>`)
-            .join('')}
-          <li><a href="${REPO}/tree/main/Projects/Portfolio" ${external}>Source for this site</a></li>
+          ${socialLinks(profile)}
+          <li><a href="${REPO}/tree/main/Projects/Portfolio">Source for this site</a></li>
         </ul>
       </div>
     </footer>`;
 }
+
+const lowerFirst = (s) => esc(s.charAt(0).toLowerCase() + s.slice(1));
 
 const chips = (stack) => `<ul class="chips" aria-label="Built with">${stack.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>`;
 
@@ -103,18 +116,26 @@ function hero(profile, site) {
         <div class="hero-intro">
           <h1>${esc(profile.name)}</h1>
           <p class="hero-role">${esc(profile.title)}</p>
-          <p class="hero-meta">${esc(profile.location)}. ${esc(profile.subtitle)}.</p>
+          <p class="hero-meta">${esc(profile.location)}. <a href="#education">${esc(profile.subtitle)}</a>.</p>
+          <dl class="hero-proof">
+            ${profile.proof.map((p) => `<div><dt><a href="#${esc(p.at)}">${esc(p.org)}</a></dt><dd><mark>${esc(p.outcome)}</mark> ${esc(p.how)}</dd></div>`).join('')}
+          </dl>
           <p class="hero-summary">${esc(profile.summary)}</p>
+          <p class="hero-available">Available ${lowerFirst(profile.availability.start)}. ${esc(profile.availability.where)}.</p>
           <div class="actions">
-            <a class="btn btn-primary" href="${site.projects}">See my projects</a>
-            <a class="btn" href="mailto:${esc(profile.email)}">Email me</a>
+            <a class="btn btn-primary" href="mailto:${esc(profile.email)}">Email ${esc(profile.email)}</a>
+            <a class="btn" href="${site.projects}">See my projects</a>
           </div>
+          <ul class="hero-links">
+            ${socialLinks(profile)}
+            <li>${copyButton(profile.email, 'link-button')}</li>
+          </ul>
         </div>
         <section class="hero-demo" aria-labelledby="hero-demo-title">
           <h2 id="hero-demo-title">Is this job really remote?</h2>
           <p>
-            My job-search app reads the whole posting and marks the words that
-            decided it. This is that code, running on this page.
+            This is code from my job-search app. It checks whether I could do a
+            job remotely from Canada, and marks the words that decided it.
           </p>
           ${checkerHtml()}
           <a class="text-link" href="${site.projects}#demo">Try it on your own posting</a>
@@ -137,7 +158,7 @@ function corpusChart({ total, remote, hybrid, usOnly }) {
   let at = 0;
   return `
     <figure class="corpus">
-      <figcaption>${caught} of ${remote + caught} \u201cremote\u201d postings failed the check</figcaption>
+      <figcaption>Checked on ${total} real job postings</figcaption>
       <svg viewBox="0 0 208 ${Math.ceil(total / COLS) * 10 - 2}" aria-hidden="true">
         ${groups
           .map(([key, count, label]) => {
@@ -148,13 +169,15 @@ function corpusChart({ total, remote, hybrid, usOnly }) {
           .join('')}
       </svg>
       <ul>${groups.map(([key, count, label]) => `<li class="${key}"><strong>${count}</strong> ${label}</li>`).join('')}</ul>
-      <p class="muted">Each square is one real posting. ${total} in all, from six Canadian employers.</p>
+      <p class="muted">Each square is one posting. They come from six Canadian employers.</p>
     </figure>`;
 }
 
 const status = (p) => `<p class="status" data-status="${esc(p.status)}">${esc(p.statusLabel)}</p>`;
 
-function projectsPreview([first, ...rest], site) {
+/** Planned work has nothing to show yet, so it is only on the projects page. */
+function projectsPreview(projects, site) {
+  const [first, ...rest] = projects.filter((p) => p.status !== 'planned');
   return `
   <section class="section shell" id="projects">
     <h2>Projects</h2>
@@ -164,6 +187,11 @@ function projectsPreview([first, ...rest], site) {
         ${status(first)}
         <p class="row-lead">${esc(first.tagline)}</p>
         <p>${esc(first.caseStudy.problem)}</p>
+        <p>
+          <strong>The obvious rule threw out 37 real remote jobs.</strong> It rejected
+          every posting containing the word “hybrid”, even where that described
+          the company and not the job. Mine reads what the word refers to.
+        </p>
         ${chips(first.stack)}
         <a class="text-link" href="${site.projects}#${esc(first.slug)}">Read about the ${esc(first.name)}</a>
       </div>
@@ -181,6 +209,7 @@ function projectsPreview([first, ...rest], site) {
         )
         .join('')}
     </ul>
+    <a class="text-link" href="${site.projects}">See all projects, including what is next</a>
   </section>`;
 }
 
@@ -194,10 +223,6 @@ function markOutcome({ text, mark }) {
 const experience = (roles) => `
   <section class="section shell" id="experience">
     <h2>Experience</h2>
-    <p class="lede">
-      This work belongs to my employers, so what is here is outcomes and scope:
-      no source, no internal architecture, no client data.
-    </p>
     ${roles
       .map((r) =>
         row(
@@ -209,23 +234,30 @@ const experience = (roles) => `
            <ul class="points">
              ${r.highlights.map((h) => `<li><strong>${esc(h.tag)}.</strong> ${markOutcome(h)}</li>`).join('')}
            </ul>
-           ${chips(r.stack)}`
+           ${chips(r.stack)}`,
+          `id="${esc(r.id)}"`
         )
       )
       .join('')}
+    <p class="section-note">
+      This work belongs to my employers. I describe it at résumé level and share
+      no source code or client data.
+    </p>
   </section>`;
 
+/** `used` points at the role or project on this page that proves the group. */
 const skillsSection = (groups) => `
   <section class="section shell" id="skills">
-    <h2>Skills, and where I used them</h2>
+    <h2>Skills</h2>
     ${groups
       .map((g) =>
         row(
           `<h3>${esc(g.group)}</h3>`,
-          `<dl class="skills">
-             ${g.items.map((s) => `<div><dt>${esc(s.name)}</dt><dd>${esc(s.where)}</dd></div>`).join('')}
-             ${g.also.length ? `<div><dt>Also familiar with</dt><dd>${g.also.map(esc).join(', ')}</dd></div>` : ''}
-           </dl>`
+          `<p class="row-lead">${g.items.map(esc).join(', ')}</p>
+           <p class="muted">
+             Used in: ${g.used.map((u) => `<a href="#${esc(u.at)}">${esc(u.label)}</a>`).join(', ')}.
+             Also familiar with: ${g.also.map(esc).join(', ')}.
+           </p>`
         )
       )
       .join('')}
@@ -239,9 +271,11 @@ const aboutSection = (profile) => `
       <dl>
         <div><dt>Based in</dt><dd>${esc(profile.location)}</dd></div>
         <div><dt>Looking for</dt><dd>${profile.seeking.map(esc).join('<br>')}</dd></div>
+        <div><dt>Can start</dt><dd>${esc(profile.availability.start)}</dd></div>
+        <div><dt>Can work</dt><dd>${esc(profile.availability.where)}. ${esc(profile.availability.eligibility)}.</dd></div>
         <div><dt>Find me on</dt><dd>${profile.links
           .filter((l) => l.icon !== 'mail')
-          .map((l) => `<a href="${esc(l.url)}" ${external}>${esc(l.label)}</a>`)
+          .map((l) => `<a href="${esc(l.url)}">${esc(l.label)}</a>`)
           .join('<br>')}</dd></div>
       </dl>
     </div>
@@ -265,7 +299,7 @@ const educationSection = ({ education, notable }) => `
         row(
           `<h3>${esc(n.title)}</h3>`,
           `<p class="row-lead">${esc(n.detail)}</p>
-           <a class="text-link" href="${esc(n.url)}" ${external}>${esc(n.linkLabel)}</a>`
+           <a class="text-link" href="${esc(n.url)}">${esc(n.linkLabel)}</a>`
         )
       )
       .join('')}
@@ -315,7 +349,7 @@ function project(p) {
   return row(
     `<h2>${esc(p.name)}</h2>
      ${status(p)}
-     ${p.links.map((l) => `<a class="text-link" href="${esc(l.url)}" ${external}>${esc(l.label)}<span class="visually-hidden"> for ${esc(p.name)}</span></a>`).join('')}`,
+     ${p.links.map((l) => `<a class="text-link" href="${esc(l.url)}">${esc(l.label)}<span class="visually-hidden"> for ${esc(p.name)}</span></a>`).join('')}`,
     `<p class="row-lead">${esc(p.tagline)}</p>
      <p>${esc(p.summary)}</p>
      ${built ? '' : `<p><strong>The hard part.</strong> ${esc(p.caseStudy.problem)}</p>`}
@@ -339,7 +373,7 @@ const projectsPage = (projects) => `
   <section class="section shell">
     <h1>Projects</h1>
     <p class="lede">
-      One finished and in use, one in progress, two designed and next in line.
+      One finished and in use, one in progress, two planned.
       The source for all of them is public.
     </p>
     ${projects.map(project).join('')}
@@ -362,8 +396,8 @@ export function renderPage(page, data, site) {
   const main = {
     home: () =>
       hero(data.profile, site) +
-      projectsPreview(projects, site) +
       experience(data.experience) +
+      projectsPreview(projects, site) +
       skillsSection(data.skills) +
       aboutSection(data.profile) +
       educationSection(data.education),

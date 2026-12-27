@@ -148,7 +148,11 @@ to the role (`hybrid role`, `position is hybrid`, `hybrid (3 days in office)`)
 or when it appears in the location field, which is the employer's structured
 statement about *this* posting. For the same reason a bare "onsite" is not a
 signal at all: it appears constantly in unrelated senses, like onsite customer
-visits.
+visits. It counts only with a weekly number (`on-site 5 days per week`) or when
+said of the role (`this role is on-site`).
+
+"Fully remote" outranks a hybrid mention, unless it is a time-limited perk: "up
+to four weeks per year of fully remote work" describes an office job.
 
 Measured against 441 real postings from six Canadian employers: 325 claimed
 remote, 317 were genuinely remote-in-Canada, 6 were hybrid roles in Toronto,

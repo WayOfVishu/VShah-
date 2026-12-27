@@ -114,8 +114,9 @@ posting is genuinely remote, secretly hybrid, or US-only. There is no second
 copy to fall behind, so a change there reaches the demo on the next deploy.
 
 Every verdict marks the phrase that decided it. The six samples are each chosen
-because they break a naive implementation: the boilerplate trap, the pronoun
-trap ("build things with us" is not the United States), Canada-or-US, and so on.
+because they break a naive implementation: a hybrid team with a remote job,
+"build things with us" (not the United States), Canada-or-US, and so on. A word
+that was read but decided nothing gets a dashed underline, not yellow.
 
 The diagnostics report on the projects page is a labelled mockup. Replace it
 with real output once the engine runs.
@@ -126,7 +127,7 @@ with real output once the engine runs.
 
 Work done for Pembina and for the CPKC capstone is employer-owned. The
 experience section carries outcomes and scope, the same level of detail as a
-résumé, and says so once at the top. There is no source, no architecture detail,
+résumé, and says so once at the end. There is no source, no architecture detail,
 and no client data for those roles, and there should never be. Case studies
 exist only for projects I own outright.
 
@@ -134,7 +135,7 @@ exist only for projects I own outright.
 
 ## Accessibility and performance notes
 
-- No runtime JS dependencies: about 13 KB of script, 6 KB gzipped.
+- No runtime JS dependencies: about 15 KB of script, 7 KB gzipped.
 - The contour map settles in 3.5 seconds and stops. `prefers-reduced-motion`
   skips to the settled frame, and without WebGL2 there are simply no lines.
 - Nothing is hidden until scrolled to, so printing and page capture work.

@@ -30,10 +30,12 @@ uniform float uScale;   // CSS px per device px, so lines keep one size everywhe
 uniform float uTime;
 uniform vec3 uInk;
 
+// Integer maths on purpose. Neighbouring cells must get the same value for the
+// corner they share, and float hashes can round differently on either side,
+// which cuts every contour along the cell edge.
 float hash(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
+  uvec2 q = uvec2(ivec2(p)) * uvec2(1597334673u, 3812015801u);
+  return float((q.x ^ q.y) * 1597334673u) / 4294967295.0;
 }
 
 float noise(vec2 p) {
