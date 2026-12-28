@@ -241,7 +241,6 @@ mark.ignored { background: none; color: inherit; padding-inline: 0; margin-inlin
 .hero-proof a { color: inherit; }
 .hero-summary { margin-top: 1.5rem; font-size: var(--t-lead); max-width: 52ch; }
 
-.hero-available { margin-top: 1rem; font-weight: 600; }
 
 .hero-links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: 0.5rem; }
 .hero-links a, .link-button { display: inline-flex; align-items: center; min-height: 2.75rem; }
