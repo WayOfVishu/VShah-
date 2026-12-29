@@ -16,7 +16,9 @@ const SCOPE_DETAIL = {
   canada: 'Canada is named.',
   us: 'Only the US is named.',
   global: 'Open worldwide.',
-  unknown: 'No country is named, so it gets the benefit of the doubt.',
+  // Unknown means neither of the two was found, not that no country was named:
+  // the classifier does not look for others, so "Remote - India" lands here.
+  unknown: 'Neither Canada nor the US is named. The app does not check for other countries, so it lets this through.',
 };
 
 function firstHit(patterns, text) {
@@ -79,7 +81,7 @@ export function classify({ location = '', description = '' }) {
   ];
 
   const [verdict, headline] = qualifies
-    ? ['remote', 'Really remote']
+    ? ['remote', scope === 'unknown' ? 'Remote, but check the country' : 'Really remote']
     : isHybrid
       ? ['hybrid', `Not remote: the job ${/hybrid/i.test(hybridHit) ? 'is hybrid' : 'needs you on site'}`]
       : !claimsRemote

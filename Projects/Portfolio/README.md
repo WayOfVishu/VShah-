@@ -40,6 +40,11 @@ The FastAPI process in `backend/` is not deployed and the site does not call
 it. It is kept for the stocks forecaster and the LoL build suggestor, which will
 need inference endpoints. Only `backend/app/data/` is used by the live site.
 
+Cloudflare adds one thing the repo does not contain: its Web Analytics script,
+injected into both pages at the edge. The footer says so. If you turn it off in
+the Cloudflare dashboard, remove that sentence from `contact()` in
+`sections/render.js`.
+
 ---
 
 ## Layout

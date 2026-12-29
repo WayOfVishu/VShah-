@@ -21,6 +21,15 @@ test('an office job that never says remote is not called US-only', () => {
   assert.equal(classify({ location: 'Austin, TX', description: 'US only.' }).verdict, 'not-remote');
 });
 
+test('a country the classifier does not know is not called really remote', () => {
+  for (const location of ['Remote - India', 'Remote - UK', 'Remote']) {
+    const { headline, gates } = classify({ location });
+    assert.equal(headline, 'Remote, but check the country', location);
+    assert.match(gates[2].detail, /^Neither Canada nor the US is named/);
+  }
+  assert.equal(classify({ location: 'Remote - Canada' }).headline, 'Really remote');
+});
+
 test('an on-site job labelled remote is caught, with its evidence', () => {
   const { headline, gates } = classify({ location: 'Remote', description: 'On-site in Calgary 5 days per week.' });
   assert.equal(headline, 'Not remote: the job needs you on site');
