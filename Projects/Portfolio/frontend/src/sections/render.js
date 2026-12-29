@@ -12,7 +12,8 @@ const REPO = 'https://github.com/WayOfVishu/VShah-';
 /* -------------------------------------------------------------------- head */
 
 /** Shared by all three pages. The script runs before first paint, so a saved
- *  theme never flashes the other one. See lib/theme.js for the rest. */
+ *  theme never flashes the other one. See lib/theme.js for the rest.
+ *  public/_headers allows it by hash: `npm test` prints the new one if it changes. */
 export const renderHead = () => `<meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#f1f5f6" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0c1822" media="(prefers-color-scheme: dark)" />
@@ -90,6 +91,11 @@ function contact(profile) {
           ${socialLinks(profile)}
           <li><a href="${REPO}/tree/main/Projects/Portfolio">Source for this site</a></li>
         </ul>
+        <p class="site-note">
+          This site uses Cloudflare Web Analytics, which records the page, its load
+          time, and your browser, and sets no cookies. If you pick a colour theme,
+          one cookie remembers it.
+        </p>
       </div>
     </footer>`;
 }
@@ -118,7 +124,6 @@ function hero(profile, site) {
           <dl class="hero-proof">
             ${profile.proof.map((p) => `<div><dt><a href="#${esc(p.at)}">${esc(p.org)}</a></dt><dd><mark>${esc(p.outcome)}</mark> ${esc(p.how)}</dd></div>`).join('')}
           </dl>
-          <p class="hero-summary">${esc(profile.summary)}</p>
           <div class="actions">
             <a class="btn btn-primary" href="mailto:${esc(profile.email)}">Email ${esc(profile.email)}</a>
             <a class="btn" href="${site.projects}">See my projects</a>
@@ -264,7 +269,7 @@ const aboutSection = (profile) => `
   <section class="section shell" id="about">
     <h2>About me</h2>
     <div class="about">
-      <div class="about-text">${profile.about.map((p) => `<p>${esc(p)}</p>`).join('')}</div>
+      <div class="about-text">${[profile.summary, ...profile.about].map((p) => `<p>${esc(p)}</p>`).join('')}</div>
       <dl>
         <div><dt>Based in</dt><dd>${esc(profile.location)}</dd></div>
         <div><dt>Looking for</dt><dd>${profile.seeking.map(esc).join('<br>')}</dd></div>
@@ -336,7 +341,8 @@ const demo = () => `
     <h3 id="demo-title">Try it: is this job really remote?</h3>
     <p>
       Pick a sample or paste a real posting. The app's own classifier runs in
-      your browser, and nothing you paste leaves this page.
+      your browser, and nothing you paste leaves this page. It matches known
+      phrases, so unusual wording can still fool it.
     </p>
     ${checkerHtml({ editable: true })}
   </section>`;

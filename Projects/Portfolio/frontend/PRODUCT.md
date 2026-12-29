@@ -13,7 +13,7 @@ web
 
 ## Product Purpose
 
-The professional portfolio of Vihang Shah, a data engineer and ML engineer in Calgary with degrees in software engineering and business (completed December 2026). It supports a search for data engineering, ML engineering and MLOps, and software engineering roles.
+The professional portfolio of Vihang Shah, a Data and ML Engineer in Calgary with degrees in software engineering and business (completed December 2026). It supports a search for data engineering, ML engineering and MLOps, and software engineering roles.
 
 It succeeds when a recruiter quickly understands what Vihang does and gets in touch, and when a technical reader finds evidence that holds up.
 
