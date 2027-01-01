@@ -2,6 +2,7 @@
  *  responds to a visitor, so everything still reads without it. */
 
 import { initField } from './gl/field.js';
+import { earliestStart } from './lib/dom.js';
 import { initTheme } from './lib/theme.js';
 import { mountChecker } from './demos/checker.js';
 
@@ -51,6 +52,14 @@ for (const copy of navigator.clipboard ? document.querySelectorAll('[data-copy]'
       copy.nextElementSibling.textContent = '';
     }, 2500);
   });
+}
+
+// Worked out on each visit, because the page itself only changes on a deploy.
+const earliest = document.getElementById('earliest');
+if (earliest) {
+  const date = earliestStart().toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric' });
+  earliest.textContent = `As early as ${date}`;
+  earliest.parentElement.hidden = false;
 }
 
 // A closed case study would print as a lone heading.

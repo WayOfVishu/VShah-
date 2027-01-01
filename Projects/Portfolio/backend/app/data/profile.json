@@ -1,14 +1,13 @@
 {
   "name": "Vihang Shah",
-  "title": "Data and ML engineer",
+  "title": "Data and ML Engineer",
   "subtitle": "BSc in Software Engineering and BComm, completed December 2026",
   "location": "Calgary, AB",
   "email": "vihang@vihangshah.ca",
   "summary": "I build the layer between raw data and the thing that acts on it: ingestion pipelines at 1M+ records a source and a vision model on a Raspberry Pi.",
   "availability": {
-    "start": "One week after signing",
-    "where": "On site in Calgary or Red Deer, remote anywhere in Canada",
-    "eligibility": "Authorized to work in Canada"
+    "where": "Mainly Calgary, where I am based",
+    "eligibility": "Authorized to work anywhere in Canada, and open to it for the right opportunity"
   },
   "proof": [
     { "org": "Pembina Pipeline Corporation", "outcome": "Six-figure annual operational savings",

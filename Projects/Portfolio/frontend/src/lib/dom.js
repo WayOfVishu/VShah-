@@ -16,6 +16,13 @@ export function fmtMonth(value) {
   return month ? `${month} ${y}` : String(value);
 }
 
+/** Monday to Wednesday gives next Monday; from Thursday on, the one after. */
+export function earliestStart(from = new Date()) {
+  const d = new Date(from.getFullYear(), from.getMonth(), from.getDate() + 5);
+  d.setDate(d.getDate() + ((8 - d.getDay()) % 7));
+  return d;
+}
+
 /** Wrap character ranges of `text` in <mark>. Overlapping ranges merge, and a
  *  merged range counts against the posting if any part of it does. `ignored`
  *  marks a phrase that was read but did not decide anything. */

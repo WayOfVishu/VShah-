@@ -6,7 +6,7 @@
     "status": "active",
     "statusLabel": "In use",
     "order": 1,
-    "summary": "One Express server over one SQLite file. It pulls entire public job boards through 11 connectors, puts every posting through five hard gates, scores what survives against a stated location and role preference mix, tailors a resume against the ones I approve, and logs every application I send. No cloud services: it runs on my own machine, on demand or once a day on a schedule.",
+    "summary": "One Express server over one SQLite file. It pulls entire public job boards through 11 connectors, puts every posting through five hard gates, scores what survives against my location and role preferences and my resume, tailors a resume against the ones I approve, and logs every application I send. It runs on my own machine, on demand or once a day on a schedule. The one cloud service it calls is Claude, to tailor resumes.",
     "stack": ["Node.js", "Express", "SQLite", "Playwright", "Fuse.js", "Vanilla JS"],
     "metrics": [
       { "display": "2,908", "label": "postings from one run over six companies" },
@@ -29,7 +29,7 @@
         },
         {
           "head": "Score on what you can actually take",
-          "body": "match_score is 65% location, 35% keywords. Calgary and remote both score a flat 1.0, because I am not relocating: those are the two kinds of job I can actually accept. A multi-location posting takes its highest-weighted match, so \"Calgary, AB / Remote\" files as Calgary."
+          "body": "Three quarters of match_score is my preferences, split 65% location and 35% keywords. The last quarter is how well the skills a posting names match my resume. Calgary and remote both get the full location score, because they are my first choices. A multi-location posting takes its highest-weighted match, so \"Calgary, AB / Remote\" files as Calgary."
         },
         {
           "head": "Mix, do not rank",

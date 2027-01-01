@@ -184,7 +184,6 @@ mark.ignored { background: none; color: inherit; padding-inline: 0; margin-inlin
 @media (width < 701px) {
   .nav-toggle { min-width: 5rem; justify-content: center; } /* Menu and Close take the same room. */
   @media (max-width: 360px) { .nav-toggle, .nav-email { padding-inline: 0.75rem; } .nav-toggle { min-width: 4.5rem; } }
-  .nav-email, .nav-email:hover { background: var(--blue); border-color: var(--blue); color: var(--sheet); }
 
   /* Room for words here, so the picker gets a label and looks like a control. */
   [data-theme] .theme {
@@ -239,9 +238,6 @@ mark.ignored { background: none; color: inherit; padding-inline: 0; margin-inlin
 .hero-proof { display: grid; gap: 0.75rem; margin-top: 1.5rem; }
 .hero-proof dt { font-weight: 650; }
 .hero-proof a { color: inherit; }
-.hero-summary { margin-top: 1.5rem; font-size: var(--t-lead); max-width: 52ch; }
-
-.hero-available { margin-top: 1rem; font-weight: 600; }
 
 .hero-links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: 0.5rem; }
 .hero-links a, .link-button { display: inline-flex; align-items: center; min-height: 2.75rem; }
@@ -470,6 +466,7 @@ mark.ignored { background: none; color: inherit; padding-inline: 0; margin-inlin
 .copy:hover { border-color: #fff; }
 .contact-email { display: inline-block; overflow-wrap: anywhere; padding-block: 0.5rem; font-size: clamp(1.2rem, 4.2vw, 2rem); font-weight: 650; }
 .contact-links { display: flex; flex-wrap: wrap; gap: 0 2rem; margin-top: 1.25rem; }
+.contact .site-note { font-size: var(--t-small); }
 .contact-links a { display: flex; align-items: center; min-height: 2.75rem; }
 
 /* --------------------------------------------------------------- touch */
@@ -488,7 +485,7 @@ mark.ignored { background: none; color: inherit; padding-inline: 0; margin-inlin
 @media print {
   body { display: block; }
   :root, :root[data-theme] { color-scheme: light; --ground: #fff; --t-body: 10.5pt; --t-lead: 11.5pt; --t-small: 9.5pt; --gap-section: 1.5rem; --t-hero: 32pt; --t-h1: 24pt; }
-  .nav, .skip-link, #field, .copy, .hero-demo, .demo, .actions, .hero-links, .case summary, .feature .corpus { display: none; }
+  .nav, .skip-link, #field, .copy, .site-note, .hero-demo, .demo, .actions, .hero-links, .case summary, .feature .corpus { display: none; }
   .hero { border: 0; }
   .hero .shell { display: block; padding-block: 0; }
   .row { grid-template-columns: 1fr 2.6fr; gap: 1.5rem; padding-block: 0.9rem; }

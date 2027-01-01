@@ -12,7 +12,8 @@ const REPO = 'https://github.com/WayOfVishu/VShah-';
 /* -------------------------------------------------------------------- head */
 
 /** Shared by all three pages. The script runs before first paint, so a saved
- *  theme never flashes the other one. See lib/theme.js for the rest. */
+ *  theme never flashes the other one. See lib/theme.js for the rest.
+ *  public/_headers allows it by hash: `npm test` prints the new one if it changes. */
 export const renderHead = () => `<meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#f1f5f6" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0c1822" media="(prefers-color-scheme: dark)" />
@@ -80,7 +81,7 @@ function contact(profile) {
         <h2>Hiring? Let's talk.</h2>
         <p>
           I'm looking for ${seeking.slice(0, -1).map(esc).join(', ')}, or ${esc(seeking.at(-1))} roles.
-          I can start ${lowerFirst(profile.availability.start)}. Email is the fastest way to reach me.
+          Email is the fastest way to reach me.
         </p>
         <div class="contact-main">
           <a class="contact-email" href="mailto:${esc(profile.email)}">${esc(profile.email)}</a>
@@ -90,11 +91,14 @@ function contact(profile) {
           ${socialLinks(profile)}
           <li><a href="${REPO}/tree/main/Projects/Portfolio">Source for this site</a></li>
         </ul>
+        <p class="site-note">
+          This site uses Cloudflare Web Analytics, which records the page, its load
+          time, and your browser, and sets no cookies. If you pick a colour theme,
+          one cookie remembers it.
+        </p>
       </div>
     </footer>`;
 }
-
-const lowerFirst = (s) => esc(s.charAt(0).toLowerCase() + s.slice(1));
 
 const chips = (stack) => `<ul class="chips" aria-label="Built with">${stack.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>`;
 
@@ -116,12 +120,10 @@ function hero(profile, site) {
         <div class="hero-intro">
           <h1>${esc(profile.name)}</h1>
           <p class="hero-role">${esc(profile.title)}</p>
-          <p class="hero-meta">${esc(profile.location)}. <a href="#education">${esc(profile.subtitle)}</a>.</p>
+          <p class="hero-meta"><a href="#education">${esc(profile.subtitle)}</a>.</p>
           <dl class="hero-proof">
             ${profile.proof.map((p) => `<div><dt><a href="#${esc(p.at)}">${esc(p.org)}</a></dt><dd><mark>${esc(p.outcome)}</mark> ${esc(p.how)}</dd></div>`).join('')}
           </dl>
-          <p class="hero-summary">${esc(profile.summary)}</p>
-          <p class="hero-available">Available ${lowerFirst(profile.availability.start)}. ${esc(profile.availability.where)}.</p>
           <div class="actions">
             <a class="btn btn-primary" href="mailto:${esc(profile.email)}">Email ${esc(profile.email)}</a>
             <a class="btn" href="${site.projects}">See my projects</a>
@@ -267,11 +269,11 @@ const aboutSection = (profile) => `
   <section class="section shell" id="about">
     <h2>About me</h2>
     <div class="about">
-      <div class="about-text">${profile.about.map((p) => `<p>${esc(p)}</p>`).join('')}</div>
+      <div class="about-text">${[profile.summary, ...profile.about].map((p) => `<p>${esc(p)}</p>`).join('')}</div>
       <dl>
         <div><dt>Based in</dt><dd>${esc(profile.location)}</dd></div>
         <div><dt>Looking for</dt><dd>${profile.seeking.map(esc).join('<br>')}</dd></div>
-        <div><dt>Can start</dt><dd>${esc(profile.availability.start)}</dd></div>
+        <div hidden><dt>Can start</dt><dd id="earliest"></dd></div>
         <div><dt>Can work</dt><dd>${esc(profile.availability.where)}. ${esc(profile.availability.eligibility)}.</dd></div>
         <div><dt>Find me on</dt><dd>${profile.links
           .filter((l) => l.icon !== 'mail')
@@ -339,7 +341,8 @@ const demo = () => `
     <h3 id="demo-title">Try it: is this job really remote?</h3>
     <p>
       Pick a sample or paste a real posting. The app's own classifier runs in
-      your browser, and nothing you paste leaves this page.
+      your browser, and nothing you paste leaves this page. It matches known
+      phrases, so unusual wording can still fool it.
     </p>
     ${checkerHtml({ editable: true })}
   </section>`;

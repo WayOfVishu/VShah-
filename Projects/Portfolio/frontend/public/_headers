@@ -1,7 +1,8 @@
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+  Strict-Transport-Security: max-age=31536000
+  Content-Security-Policy: script-src 'self' 'sha256-Am3QnUmQKVWVXQyzgNaf1bn48rRzccADPPP1L6WNf+0=' https://static.cloudflareinsights.com; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
 /assets/*
