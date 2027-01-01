@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2c2142">
+  <title>Afterglow</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" type="module"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="#">Afterglow</a>
+    <a class="nav" href="#new" hidden>New resolution</a>
+  </header>
+
+  <main>
+    <section id="login" aria-label="Log in" hidden>
+      <form id="login-form" novalidate>
+        <h1><label for="password">Password</label></h1>
+        <div class="field">
+          <input id="password" name="password" type="password" autocomplete="current-password">
+        </div>
+        <button class="button primary">Log in</button>
+      </form>
+    </section>
+
+    <section id="week" aria-labelledby="week-title" hidden>
+      <h1 id="week-title" tabindex="-1">This week</h1>
+      <div id="goals"></div>
+      <div id="empty" hidden>
+        <p>Nothing here yet. Pick one thing you want from this year, and Afterglow will break it into small steps.</p>
+        <a class="button primary" href="#new">Make a resolution</a>
+      </div>
+    </section>
+
+    <section id="new" aria-label="New resolution" hidden>
+      <form id="new-form" novalidate>
+        <h1><label id="new-title" for="title">I will…</label></h1>
+        <div class="field">
+          <input id="title" name="title" maxlength="200" autocomplete="off" placeholder="read 40 books">
+        </div>
+        <div class="pair">
+          <div class="field">
+            <label for="target">How many?</label>
+            <input id="target" name="target" type="number" inputmode="numeric" min="1" step="1" placeholder="40">
+          </div>
+          <div class="field">
+            <label for="unit">Of what?</label>
+            <input id="unit" name="unit" maxlength="40" autocomplete="off" autocapitalize="none" placeholder="books">
+          </div>
+        </div>
+        <div class="pair">
+          <div class="field">
+            <label for="start_date">Start date</label>
+            <input id="start_date" name="start_date" type="date">
+          </div>
+          <div class="field">
+            <label for="deadline">Deadline</label>
+            <input id="deadline" name="deadline" type="date">
+          </div>
+        </div>
+        <p class="hint">Already started? Move the start date back, then log what you have done.</p>
+        <button class="button primary">Save resolution</button>
+      </form>
+    </section>
+  </main>
+
+  <div id="notice" hidden>
+    <p role="status"></p>
+    <button type="button" class="button">Undo</button>
+  </div>
+</body>
+</html>
