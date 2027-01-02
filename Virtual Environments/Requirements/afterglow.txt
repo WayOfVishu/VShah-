@@ -1,0 +1,9 @@
+# Projects/Resolution-App (Afterglow)
+#
+#   cd "Virtual Environments"
+#   py -m venv afterglow && ./afterglow/Scripts/python.exe -m pip install -r Requirements/afterglow.txt
+
+-r ../../Projects/Resolution-App/requirements.txt
+
+# --- dev ---
+pytest>=8.0
